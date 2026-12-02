@@ -4,10 +4,12 @@ status: active
 currentGoal: "Patrik shares the Myter film; he has watched it and approved it."
 nextAction: "Patrik runs https://www.linkedin.com/post-inspector/ on the URL before posting."
 blockers: []
-reviewedAt: 2026-11-25
+reviewedAt: 2026-12-02
 ---
 
 # Handoff
+
+**2026-12-02, feature lane (branch `feat/2026-12-02`, worktree `C:dev_wtideo-1202a`, complete):** no product change. `elwyn-dash/docs/proposals.json` holds 11 proposals for this repo, all with verdict empty, so none was built; of them only the chrome-drift comparison in `check-pages.mjs` exists already (feature pass 2026-11-24). Every open BACKLOG item needs Patrik (login, wording, or the main-site repo). `tsc` green, `npm test` 37 of 37. `node scripts/check-pages.mjs https://orgutveckling.se`: 9 of 12, the three fails (each page at 320) are one drift: the main site now loads `/style.css?v=2026-11-25`, these pages `2026-11-24b`. Both URLs return the same 26 739 bytes today, so a visitor sees no difference; the copy is a BACKLOG P2, left because it was outside this lane's approved scope.
 
 **2026-11-25, preferences and language pass (branch `prefs/2026-11-25`, worktree `C:\dev\_wt\video-1125t`, complete):** (1) Read every user-facing string in `docs/index.html`, `docs/myter/index.html`, `docs/404.html` (text, titles, meta and og descriptions, alt and aria-labels) and `src/myter/script.ts`: no spelling, särskrivning, English leftover, em-dash or number-format error; "ca" and "cirka" both appear but the duration wording is already Patrik's call (BACKLOG P3). (2) Headless Playwright (playwright-core 1.64.1 from aifabriken, script `%TEMP%\aifabriken-lanes\prefs-video\prefs.mjs`) against `MAIN_SITE= PORT=9317 npm run preview` on `/video/`, `/video/myter/`, `/video/finns-inte/`: colorScheme dark changes nothing (the main site has no dark mode; body stays light, no flash); reducedMotion reduce leaves no running animation or transition, no smooth scroll, the film does not autoplay; 200 % text (every computed font size doubled, headless Chromium has no text-only zoom) at 1280 and 390 gives no page overflow and no clipped text; forcedColors active: focus ring 2 px solid on every tabbed element, the hamburger and close icons stay visible, "Begär förslag" in the header and mobile menu loses its button box but stays readable link text (main-site CSS). One real fault, not in this repo: at 200 % and 390 the footer copied from the main site wraps words mid-letter, same on live `/` (BACKLOG P3). No code change, nothing to deploy. Note: another process listens on `0.0.0.0:9317`, so `localhost:9317` hit it over IPv6; the preview binds `127.0.0.1` only.
 
