@@ -6,7 +6,6 @@
 
 ## Later
 
-- [ ] `[P2]` Copy the main site's `/style.css?v=2026-11-25` into `docs/index.html:31`, `docs/myter/index.html:31` and `docs/404.html:13` (they say `2026-11-24b`). `node scripts/check-pages.mjs https://orgutveckling.se` fails 3 of 12 on it since the main site bumped (seen 2026-12-02). No visitor effect today: both URLs serve the same 26 739 bytes. Not done by the 2026-12-02 feature lane, whose scope was approved proposals and listed items only.
 - [ ] `[P3]` Pages say "ca en minut" (`docs/index.html` register, `docs/myter/index.html` eyebrow, meta description, video aria-label) but the film is 81,6 s, and the player shows 1:21: Patrik's call on wording.
 - [ ] `[P3]` MBTI flip (ENFP to INTJ changes three letters, a one-letter flip is the typical case): Patrik's call on wording.
 - [ ] `[P3]` Link to `/video/` from the main site, if the films should be findable without a shared link. Pages are `noindex` today.
@@ -15,6 +14,7 @@
 
 ## Built
 
+- 2026-12-08 night lane: the pages load `/style.css?v=2026-11-25` and `/site.js?v=2026-12-02b` like the main site (the P2 drift; live `check:pages` failed 3 of 12 on it). The fonts come from the main site's self-hosted `/fonts/fonts.css`: the pages still fetched Google Fonts (5 requests to `fonts.googleapis.com`/`fonts.gstatic.com` per page live, sending each visitor's IP to Google) after the main site moved off them 2026-11-25. `check:pages` now compares every borrowed stylesheet and preconnect with the main site's `/` and failed 3 of 12 on the fonts before (see HANDOFF).
 - 2026-12-02 feature lane: nothing built. All 11 proposals for this repo in `elwyn-dash/docs/proposals.json` are unanswered (no `ja`), and every open item here needs Patrik; live `check:pages` 9 of 12, the three fails are the `style.css` version above (see HANDOFF).
 - 2026-11-25 preferences and language pass: Swedish text on all three pages and in the film script has no clear error (no em-dash, mp4 10,8 MB stated as 11 MB); dark scheme (no dark mode, page stays light), reduced motion (no animation, transition or autoplay), 200 % text at 1280 and 390, forced colors pass on the page's own parts; no change (see HANDOFF).
 - 2026-11-25 cross-browser pass: the three pages in WebKit (Playwright, iPhone 13 profile), Firefox 1440 and Chromium 390 and 1440 against live: no difference that hurts a user, no change (see HANDOFF).
