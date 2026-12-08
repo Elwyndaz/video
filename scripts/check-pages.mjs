@@ -11,10 +11,10 @@ const base = process.argv[2] ?? "http://127.0.0.1:4391";
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 let failed = 0;
 // Header, menus and footer are copied from the main site; a nav change there must reach these pages. Compared as href + text of every link.
-// The borrowed /style.css and /site.js are compared too: the main site busts caches with ?v=, and an unversioned copy is served stale from the edge for hours.
+// The borrowed stylesheets (fonts included), preconnects and /site.js are compared too: the main site busts caches with ?v=, an unversioned copy is served stale from the edge for hours, and since 2026-11-25 it serves its fonts itself instead of from Google.
 const chrome = (p) => p.evaluate(() => [
   ...[...document.querySelectorAll(".site-header a, .mobile-nav a, .site-footer a")].map((a) => `${a.getAttribute("href")} ${a.textContent.trim()}`),
-  ...[...document.querySelectorAll('link[href^="/style.css"], script[src^="/site.js"]')].map((e) => `asset ${e.getAttribute("href") ?? e.getAttribute("src")}`),
+  ...[...document.querySelectorAll('link[rel="stylesheet"]:not([href^="/video/"]), link[rel="preconnect"], script[src^="/site.js"]')].map((e) => `asset ${e.getAttribute("href") ?? e.getAttribute("src")}`),
 ]);
 const home = await browser.newPage();
 await home.goto(base + "/", { waitUntil: "domcontentloaded" });
