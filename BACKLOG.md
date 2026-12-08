@@ -14,6 +14,7 @@
 
 ## Built
 
+- 2026-12-08 night lane 6: the pages load `/style.css?v=2026-12-09` like the main site; live `check:pages` failed 3 of 12 on the drift, locally 12 of 12 after (see HANDOFF).
 - 2026-12-08 night lane: the pages load `/style.css?v=2026-11-25` and `/site.js?v=2026-12-02b` like the main site (the P2 drift; live `check:pages` failed 3 of 12 on it). The fonts come from the main site's self-hosted `/fonts/fonts.css`: the pages still fetched Google Fonts (5 requests to `fonts.googleapis.com`/`fonts.gstatic.com` per page live, sending each visitor's IP to Google) after the main site moved off them 2026-11-25. `check:pages` now compares every borrowed stylesheet and preconnect with the main site's `/` and failed 3 of 12 on the fonts before (see HANDOFF).
 - 2026-12-02 feature lane: nothing built. All 11 proposals for this repo in `elwyn-dash/docs/proposals.json` are unanswered (no `ja`), and every open item here needs Patrik; live `check:pages` 9 of 12, the three fails are the `style.css` version above (see HANDOFF).
 - 2026-11-25 preferences and language pass: Swedish text on all three pages and in the film script has no clear error (no em-dash, mp4 10,8 MB stated as 11 MB); dark scheme (no dark mode, page stays light), reduced motion (no animation, transition or autoplay), 200 % text at 1280 and 390, forced colors pass on the page's own parts; no change (see HANDOFF).
