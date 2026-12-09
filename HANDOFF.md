@@ -4,10 +4,12 @@ status: active
 currentGoal: "Patrik shares the Myter film; he has watched it and approved it."
 nextAction: "Patrik runs https://www.linkedin.com/post-inspector/ on the URL before posting."
 blockers: []
-reviewedAt: 2026-12-08
+reviewedAt: 2026-12-09
 ---
 
 # Handoff
+
+**2026-12-09, night lane 8 (branch `natt8/2026-12-09`, worktree `C:\dev\_wt\video-1209b`, complete):** no product change. Every open BACKLOG item needs Patrik. `node scripts/check-pages.mjs https://orgutveckling.se` 12 of 12 (the `?v=2026-12-09` drift from lane 6 is gone live). Headless Playwright (playwright-core from aifabriken, `%TEMP%\aifabriken-lanes\natt8-video\probe.mjs`) against live on `/video/`, `/video/myter/`, `/video/finns-inte/` in Chromium (mobile emulation under 800 px) and WebKit at 360, 390 and 1440: status 200/200/404, no horizontal overflow, no console error besides the 404 document itself, the film plays muted (about 1,1 s in 1,2 s) and reports 81,6 s, `site.js` fills both e-mail slots. The only element under 24 px high in `main` is the `.cta-email` link in the closing band, copied from the main site and already in the P3 UX item. Nothing found worth fixing, so the lane stopped early. `tsc` green, `npm test` 37 of 37.
 
 **2026-12-08, night lane 6 (branch `natt6/2026-12-08`, worktree `C:\dev\_wt\video-1208r`, complete):** the main site moved to `/style.css?v=2026-12-09` tonight (scroll-padding-top for the sticky header, negative scroll-margin on `section.band`); `node scripts/check-pages.mjs https://orgutveckling.se` failed 3 of 12 on it (each page at 320, chrome drift). `docs/index.html`, `docs/myter/index.html` and `docs/404.html` now load `?v=2026-12-09`. Against `MAIN_SITE= PORT=9263 npm run preview`: `check:pages` 12 of 12, `tsc` green, `npm test` 37 of 37. At the time of the check the live `?v=2026-12-09` and `?v=2026-11-25` returned identical bytes (26 958) without the scroll-padding rule, so the main site's Pages build had not reached the edge yet; once it does, these pages get the new CSS through the new URL. The only anchor on these pages is the skip link to `main#innehall`, directly under the header. Open BACKLOG items all need Patrik.
 
