@@ -19,6 +19,7 @@ Short films for Centrum för Organisationsutveckling, made in code, and the page
 | `docs/index.html` | Register of all films |
 | `docs/404.html` | Copy of the main site's `404.html`: Pages serves it for any missing path under `/video/` (without it, GitHub's English page). Copy it again when the main site's one changes; `check:pages` fails on chrome drift |
 | `docs/video.css` | Only what the film pages add to the main site's design system |
+| `docs/video.js` | When a film's mp4 cannot load, replaces the note under the player with "Filmen gick inte att ladda" and the video element's own download link (CSP: no inline scripts) |
 | `scripts/preview.mjs`, `scripts/check-pages.mjs` | Local preview with the production CSP, and the page check |
 | `scripts/*.test.mjs` | `npm test`: invariants for `art.ts` and the text timing in `Film.tsx`, the preview server (paths, CSP, byte ranges), and the synthesised wav files (format, length, the holes where the stamps land) |
 

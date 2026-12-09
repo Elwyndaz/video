@@ -14,6 +14,7 @@
 
 ## Built
 
+- 2026-12-09 night lane 14: when the mp4 cannot load (offline, a dropped connection, a 404) the film page said nothing: the player sat at 0:00 with a dead play button. `docs/video.js` now replaces the note under the player with "Filmen gick inte att ladda. Ladda om sidan, eller: Ladda ner filmen (mp4, 11 MB)"; `check:pages` blocks the mp4 and failed on it before (see HANDOFF).
 - 2026-12-09 night lane 11: the pages load `/style.css?v=2026-12-09d` and `/site.js?v=2026-12-09b` like the main site; with the old `site.js` Tab left the open mobile menu after 4 to 8 presses in Chromium, WebKit and Firefox, now it stays 12 of 12; live `check:pages` failed 3 of 12 on the drift before (see HANDOFF).
 - 2026-12-09 night lane 8: nothing built. Live `check:pages` 12 of 12; Chromium and WebKit at 360, 390 and 1440 on the three pages found no overflow, console error or playback fault (see HANDOFF).
 - 2026-12-08 night lane 6: the pages load `/style.css?v=2026-12-09` like the main site; live `check:pages` failed 3 of 12 on the drift, locally 12 of 12 after (see HANDOFF).

@@ -1,4 +1,4 @@
-// Verdict for a /video/ page: header, menus, footer links and the borrowed CSS/JS versions match the main site, claim counts match /forskning/, no console errors, no horizontal overflow at four widths, the video can play, no axe WCAG 2.2 AA violations, link preview tags and image in place. Screenshots to out/.
+// Verdict for a /video/ page: header, menus, footer links and the borrowed CSS/JS versions match the main site, claim counts match /forskning/, no console errors, no horizontal overflow at four widths, the video can play, no axe WCAG 2.2 AA violations, link preview tags and image in place, and the film page says so when its mp4 cannot load. Screenshots to out/.
 // Usage: npm run preview (in another terminal), then npm run check:pages. Against live: node scripts/check-pages.mjs https://orgutveckling.se
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -87,6 +87,18 @@ for (const [path, status] of [["/video/myter/", 200], ["/video/", 200], ["/video
     }
     await page.close();
   }
+}
+// A film that cannot load (offline, a dropped mobile connection) must say so and offer the download, not leave a dead player at 0:00.
+{
+  const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+  await page.route(/\.mp4/, (r) => r.abort());
+  await page.goto(base + "/video/myter/", { waitUntil: "load" });
+  const note = await page.locator(".film-note").textContent({ timeout: 5000 }).catch(() => "");
+  const link = await page.locator('.film-note a[href$=".mp4"]').count();
+  const bad = !note.includes("gick inte att ladda") || !link;
+  if (bad) failed++;
+  console.log(`${bad ? "FAIL" : "ok  "} /video/myter/ mp4 blocked: ${note.trim() || "no note"}${link ? "" : ", no download link"}`);
+  await page.close();
 }
 await browser.close();
 process.exit(failed ? 1 : 0);

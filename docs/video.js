@@ -1,0 +1,14 @@
+// A film whose mp4 cannot load (offline, a dropped mobile connection, a blocked request) leaves the player at 0:00 with no word why. Say so and offer the video element's own download link.
+for (const v of document.querySelectorAll("video")) {
+  const src = v.querySelector("source");
+  const download = v.querySelector("a");
+  const note = v.closest(".film")?.querySelector(".film-note");
+  if (!src || !download || !note) continue;
+  const fail = () => {
+    note.setAttribute("role", "status");
+    note.replaceChildren("Filmen gick inte att ladda. Ladda om sidan, eller: ", download.cloneNode(true));
+  };
+  // The error may already have fired before this script ran.
+  if (v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) fail();
+  else src.addEventListener("error", fail);
+}
