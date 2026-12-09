@@ -14,6 +14,7 @@
 
 ## Built
 
+- 2026-12-09 night lane 11: the pages load `/style.css?v=2026-12-09d` and `/site.js?v=2026-12-09b` like the main site; with the old `site.js` Tab left the open mobile menu after 4 to 8 presses in Chromium, WebKit and Firefox, now it stays 12 of 12; live `check:pages` failed 3 of 12 on the drift before (see HANDOFF).
 - 2026-12-09 night lane 8: nothing built. Live `check:pages` 12 of 12; Chromium and WebKit at 360, 390 and 1440 on the three pages found no overflow, console error or playback fault (see HANDOFF).
 - 2026-12-08 night lane 6: the pages load `/style.css?v=2026-12-09` like the main site; live `check:pages` failed 3 of 12 on the drift, locally 12 of 12 after (see HANDOFF).
 - 2026-12-08 night lane: the pages load `/style.css?v=2026-11-25` and `/site.js?v=2026-12-02b` like the main site (the P2 drift; live `check:pages` failed 3 of 12 on it). The fonts come from the main site's self-hosted `/fonts/fonts.css`: the pages still fetched Google Fonts (5 requests to `fonts.googleapis.com`/`fonts.gstatic.com` per page live, sending each visitor's IP to Google) after the main site moved off them 2026-11-25. `check:pages` now compares every borrowed stylesheet and preconnect with the main site's `/` and failed 3 of 12 on the fonts before (see HANDOFF).
