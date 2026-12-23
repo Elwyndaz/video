@@ -1,4 +1,4 @@
-// Verdict for a /video/ page: header, menus, footer links and the borrowed CSS/JS versions match the main site, claim counts match /forskning/, no console errors, no horizontal overflow at four widths, the video can play, no axe WCAG 2.2 AA violations, link preview tags and image in place, and the film page says so when its mp4 cannot load, and only then. Screenshots to out/.
+// Verdict for a /video/ page: header, menus, footer links and the borrowed CSS/JS versions match the main site, claim counts match /forskning/, no console errors, no horizontal overflow at four widths, the video can play, no axe WCAG 2.2 AA violations, link preview tags and image in place, the film fits in a low window, and the film page says so when its mp4 cannot load, and only then. Screenshots to out/.
 // Usage: npm run preview (in another terminal), then npm run check:pages. Against live: node scripts/check-pages.mjs https://orgutveckling.se
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -87,6 +87,15 @@ for (const [path, status] of [["/video/myter/", 200], ["/video/", 200], ["/video
     }
     await page.close();
   }
+}
+// The film is square: on a laptop or a phone held sideways the column is wider than the window is high. It must fit whole, controls included, below the sticky header.
+for (const [width, height] of [[1280, 633], [852, 393]]) {
+  const page = await browser.newPage({ viewport: { width, height } });
+  await page.goto(base + "/video/myter/", { waitUntil: "load" });
+  const [film, room] = await page.evaluate(() => [document.querySelector("video").offsetHeight, innerHeight - document.querySelector(".site-header").offsetHeight]);
+  if (film > room) failed++;
+  console.log(`${film > room ? "FAIL" : "ok  "} /video/myter/ @${width}x${height}: film ${film} px high, room for ${room}`);
+  await page.close();
 }
 // A film that cannot load (offline, a dropped mobile connection) must say so and offer the download, not leave a dead player at 0:00 or stopped halfway.
 for (const lost of [false, true]) {
