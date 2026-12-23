@@ -5,9 +5,12 @@ Read `C:\dev\CLAUDE.md` first. What this repo is: `CONTEXT.md`.
 ## Verify
 
 - `npm run check`: type-check.
-- `npm test`: Node tests for `art.ts`, the preview server and the wav files (rebuilds `public/myter`, about 3 s).
-- `npm run render`: rebuilds audio, renders `docs/myter/myter.mp4`.
-- `npm run preview` (`PORT=` to move it off 4391) in one terminal, `npm run check:pages` in another (`CHROMIUM=/path/to/chromium` if playwright has no browser of its own): every page at four widths, fails on console errors (CSP included), horizontal overflow, a video that will not play, an axe WCAG 2.2 AA violation, or missing link preview tags (og:url must equal the canonical, og.png must match its stated size); last, with the mp4 blocked, the film page must say the film failed and link the download. After a push: `node scripts/check-pages.mjs https://orgutveckling.se`.
+- `npm test`: Node tests for `art.ts`, `timing.ts` (reading speed at most 17 characters per second, `#link` times on the page, clip cuts), the preview server and the wav files (rebuilds `public/myter`, about 3 s).
+- `npm run check:stills`: 12 frames against `test/stills/`, pixel by pixel, about 8 s; a difference saves `out/stills/<name>-diff.png`. Run it after a dependency update or any change under `src/`. After a deliberate change, look at `out/stills/`, then `-- --update`. The references hold on Windows only (system sans).
+- `npm run check:claims`: every claim in `script.ts` still stands on live `/forskning/` at the same level.
+- `npm run render`: rebuilds audio, renders `docs/myter/myter.mp4`, then `poster.webp`, `poster.jpg` and `og.png` (`npm run render:images` for those three alone).
+- `npm run render:clips`: one clip of about 30 s per myth in `out/clips/` (gitignored). A human must watch and listen to the cuts before one is posted.
+- `npm run preview` (`PORT=` to move it off 4391) in one terminal, `npm run check:pages` in another (`CHROMIUM=/path/to/chromium` if playwright has no browser of its own): every page at four widths, fails on console errors (CSP included), horizontal overflow, a video that will not play, an axe WCAG 2.2 AA violation, or missing link preview tags (og:url must equal the canonical, og.png must match its stated size); then, with the mp4 blocked, the film page must say the film failed and link the download; last, `#power-pose` must open the film there and the end links must show when it ends. After a push: `node scripts/check-pages.mjs https://orgutveckling.se`.
 - A green check is not visual acceptance. Render stills (`npx remotion still src/index.ts Myter out/x.png --frame=N`) and look at them, and look at the page screenshots in `out/`.
 
 ## Learned the hard way

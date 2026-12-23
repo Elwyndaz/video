@@ -12,16 +12,19 @@ Short films for Centrum för Organisationsutveckling, made in code, and the page
 
 | Path | Content |
 |---|---|
-| `src/Root.tsx` | One `Composition` per film |
-| `src/<film>/` | The film: `script.ts` (all text), `Film.tsx` (timing, layout), `art.ts` (drawing) |
+| `src/Root.tsx` | One `Composition` per film, plus its poster and link preview |
+| `src/<film>/` | The film: `script.ts` (all text, and the `/forskning/` claim behind each verdict), `timing.ts` (every frame number; Node reads it too), `Film.tsx` (layout), `art.ts` (drawing) |
 | `scripts/<film>-audio.mjs` | Synthesises music and cues into `public/<film>/` (gitignored, rebuilt by `npm run prep`) |
-| `docs/<film>/` | `index.html`, the rendered `mp4`, `poster.webp` (the page's poster, preloaded: it is the LCP; `poster.jpg` is the older copy), `og.png`. Committed: this is what is served |
+| `docs/<film>/` | `index.html`, the rendered `mp4`, `poster.webp` (the page's poster, preloaded: it is the LCP; `poster.jpg` is the older copy), `og.png`. All rendered by `npm run render`. Committed: this is what is served |
 | `docs/index.html` | Register of all films |
 | `docs/404.html` | Copy of the main site's `404.html`: Pages serves it for any missing path under `/video/` (without it, GitHub's English page). Copy it again when the main site's one changes; `check:pages` fails on chrome drift |
 | `docs/video.css` | Only what the film pages add to the main site's design system |
-| `docs/video.js` | When a film's mp4 cannot load, replaces the note under the player with "Filmen gick inte att ladda" and the video element's own download link (CSP: no inline scripts) |
+| `docs/video.js` | When a film's mp4 cannot load, replaces the note under the player with "Filmen gick inte att ladda" and the video element's own download link; when the film ends, shows the links Forskningen and Utbildningar over the end card; opens the film at a myth from the address (below). CSP: no inline scripts |
 | `scripts/preview.mjs`, `scripts/check-pages.mjs` | Local preview with the production CSP, and the page check |
-| `scripts/*.test.mjs` | `npm test`: invariants for `art.ts` and the text timing in `Film.tsx`, the preview server (paths, CSP, byte ranges), and the synthesised wav files (format, length, the holes where the stamps land) |
+| `scripts/check-stills.mjs`, `test/stills/` | Reference frames of the approved film and the pixel comparison |
+| `scripts/check-claims.mjs` | Compares each `claim` in `script.ts` with live `/forskning/` |
+| `scripts/render-clips.mjs` | One clip per myth, to `out/clips/` |
+| `scripts/*.test.mjs` | `npm test`: invariants for `art.ts` and `timing.ts`, the preview server (paths, CSP, byte ranges), and the synthesised wav files (format, length, the holes where the stamps land) |
 
 ## Architecture
 
@@ -73,6 +76,7 @@ graph LR
 - **CSP is set on the Cloudflare zone**, not here: `default-src 'self'`, no external embeds. Video is self-hosted for that reason. No YouTube or Vimeo iframes, no inline scripts.
 - **Film pages are `noindex, follow`.** They are landing pages for shared links, not search content, and are not in the main site's sitemap.
 - **URLs are folders** (`/video/myter/`), never renamed after sharing: GitHub Pages cannot redirect.
+- **A link can start at one myth:** `/video/myter/#mbti`, `#larstilar`, `#sju-procent`, `#power-pose`, `#brainstorm`. The film opens there, paused. Never rename one after sharing.
 - **Films are readable without sound.** All dialogue is on-screen text; music and cues are decoration.
 - **Every claim in a film is a claim in the research summary** (`C:\dev\forskning`), worded no stronger than it is there.
 - Swedish text: no em-dash, decimal comma, space as thousands separator.
@@ -91,11 +95,17 @@ graph LR
 - npm audit: 2026-12-23, pass, 0 vulnerabilities in production and dev (9 before remotion 4.0.551)
 - Dependabot: 2026-11-24, pass, 0 open alerts
 - Headers (automated): 2026-10-30, pass, 6 of 6 on orgutveckling.se/video, Observatory A+ on orgutveckling.se
-- WCAG 2.2 AA (automated): 2026-11-25, needs-review, axe 0 violations (WCAG 2.2 AA plus best-practice) on live /video/, /video/myter/ and the 404 page at 390 and 1440 px; check-pages 12 of 12; manual keyboard pass not done
+- WCAG 2.2 AA (automated): 2026-12-23, needs-review, local build: axe 0 violations on the three pages at 320 to 1440 px and with the end links showing; scripted Tab walk at 393 and 1280 px: every stop has a name, is in view, uncovered and outlined, except the browser's own video controls (their ring is not measurable from the page); no screen reader pass
 - Speed: 2026-11-25, pass, live at 390 px, Slow 4G, CPU 4x: LCP /video/ 1640 ms, /video/myter/ 1900 ms (4436 before the WebP poster), 404 page 1644 ms; at 1440 about 200 ms; CLS at most 0,0041; /video/myter/ transfers 276 kB (404 before) plus the mp4 on play
 - UX: 2026-11-24, warn, 4 of 6 script checks pass on live orgutveckling.se/video/ and /video/myter/ (local preview gave the same; no forms so no --interact): warn Fitts targets and Von Restorff primary, both in header, footer and request band copied from the main site; screenshot review at 390 and 1440 found nothing page-specific (2026-10-30: warn, 4 of 6, review not done)
 - OWASP Top 10: 2026-10-30, pass, code review (Mistral Large; Claude read only the verdict line, lows unread), no live probe; 0 high, 0 medium reported
 - Mutation: 2026-11-24, Stryker scripts/preview.mjs 100 % (87 of 87; no tests before), scripts/myter-audio.mjs 64,45 % (50,29 % with its first tests; no tests before), 123 survivors reviewed: which bar kind plays which instrument, volumes and the noise generator, only an ear can judge. src/myter/art.ts 56,06 % (2026-11-04, not re-measured), 312 survivors: pixel coordinates, colours and per-character details only a still can judge
+
+- Lighthouse: 2026-12-23, warn, local build, median of 3 mobile runs on /video/ and /video/myter/: performance 100, accessibility 100, best practices 100, SEO 66; the only SEO failure is is-crawlable, the deliberate `noindex`
+- Markup: 2026-12-23, pass, html-validate 0 findings and 0 broken links on /video/ and /video/myter/, live and local build
+- TLS: 2026-12-23, blocked, certificate, TLS 1.3 and HSTS verified on orgutveckling.se; the full grade needs a registered SSLLABS_EMAIL (the domain's own row is in `elwyndaz.github.io`)
+- OG image: 2026-12-23, pass, og.png 1200x630 equals the page's tags, rendered from the film
+- Git history: 2026-12-23, warn, public repo, 60 commits on all branches: gitleaks 0, no phone number, personal identity number or local user path outside the company's published contact details (pattern search, no full read); a personal gmail address is the author on 7 commits on main, removing it needs a history rewrite, not done
 
 ## Compute
 Vart ledig kvot kan gå. Läses av fliken Compute i elwyn-dash och `tools/compute-queue.mjs` i aifabriken.
