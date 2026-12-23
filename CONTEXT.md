@@ -19,7 +19,7 @@ Short films for Centrum för Organisationsutveckling, made in code, and the page
 | `docs/index.html` | Register of all films |
 | `docs/404.html` | Copy of the main site's `404.html`: Pages serves it for any missing path under `/video/` (without it, GitHub's English page). Copy it again when the main site's one changes; `check:pages` fails on chrome drift |
 | `docs/video.css` | Only what the film pages add to the main site's design system |
-| `docs/video.js` | When a film's mp4 cannot load, replaces the note under the player with "Filmen gick inte att ladda" and the video element's own download link (CSP: no inline scripts) |
+| `docs/video.js` | When a film's mp4 cannot load, or the connection is lost while it plays, replaces the note under the player with "Filmen gick inte att ladda" and the video element's own download link (CSP: no inline scripts) |
 | `scripts/preview.mjs`, `scripts/check-pages.mjs` | Local preview with the production CSP, and the page check |
 | `scripts/*.test.mjs` | `npm test`: invariants for `art.ts` and the text timing in `Film.tsx`, the preview server (paths, CSP, byte ranges), and the synthesised wav files (format, length, the holes where the stamps land) |
 
@@ -94,7 +94,7 @@ graph LR
 - WCAG 2.2 AA (automated): 2026-11-25, needs-review, axe 0 violations (WCAG 2.2 AA plus best-practice) on live /video/, /video/myter/ and the 404 page at 390 and 1440 px; check-pages 12 of 12; manual keyboard pass not done
 - Speed: 2026-11-25, pass, live at 390 px, Slow 4G, CPU 4x: LCP /video/ 1640 ms, /video/myter/ 1900 ms (4436 before the WebP poster), 404 page 1644 ms; at 1440 about 200 ms; CLS at most 0,0041; /video/myter/ transfers 276 kB (404 before) plus the mp4 on play
 - UX: 2026-11-24, warn, 4 of 6 script checks pass on live orgutveckling.se/video/ and /video/myter/ (local preview gave the same; no forms so no --interact): warn Fitts targets and Von Restorff primary, both in header, footer and request band copied from the main site; screenshot review at 390 and 1440 found nothing page-specific (2026-10-30: warn, 4 of 6, review not done)
-- OWASP Top 10: 2026-10-30, pass, code review (Mistral Large; Claude read only the verdict line, lows unread), no live probe; 0 high, 0 medium reported
+- OWASP Top 10: 2026-12-23, pass, full read of every source file and page: no login, form, storage or user input on the served pages, `video.js` builds DOM nodes only (no HTML strings), no secrets in tracked files; live read-only: CSP, HSTS, nosniff, X-Frame-Options and Referrer-Policy present on the mp4 response; `npm audit` 0; `preview.mjs` binds 127.0.0.1 and answered 404 to seven path escapes (backslash, drive letter, UNC, null byte). Not checked: Cloudflare and GitHub account settings
 - Mutation: 2026-11-24, Stryker scripts/preview.mjs 100 % (87 of 87; no tests before), scripts/myter-audio.mjs 64,45 % (50,29 % with its first tests; no tests before), 123 survivors reviewed: which bar kind plays which instrument, volumes and the noise generator, only an ear can judge. src/myter/art.ts 56,06 % (2026-11-04, not re-measured), 312 survivors: pixel coordinates, colours and per-character details only a still can judge
 
 ## Compute
