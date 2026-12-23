@@ -11,4 +11,6 @@ for (const v of document.querySelectorAll("video")) {
   // The error may already have fired before this script ran.
   if (v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) fail();
   else src.addEventListener("error", fail);
+  // A connection lost for good while the film loads or plays: the browser gives up after about 30 s and says so on the video, not on the source.
+  v.addEventListener("error", fail);
 }
