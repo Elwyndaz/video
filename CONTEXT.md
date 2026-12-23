@@ -88,7 +88,7 @@ graph LR
 ## Audits
 - Secrets: 2026-10-30, pass, gitleaks 0 findings in 10 commits
 - Actions: 2026-10-30, n/a, no GitHub Actions workflows
-- npm audit: 2026-11-24, pass, 0 vulnerabilities in production and dev (after remotion 4.0.544, 2026-11-17)
+- npm audit: 2026-12-23, pass, 0 vulnerabilities in production and dev (9 before remotion 4.0.551)
 - Dependabot: 2026-11-24, pass, 0 open alerts
 - Headers (automated): 2026-10-30, pass, 6 of 6 on orgutveckling.se/video, Observatory A+ on orgutveckling.se
 - WCAG 2.2 AA (automated): 2026-11-25, needs-review, axe 0 violations (WCAG 2.2 AA plus best-practice) on live /video/, /video/myter/ and the 404 page at 390 and 1440 px; check-pages 12 of 12; manual keyboard pass not done
