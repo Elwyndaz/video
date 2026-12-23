@@ -21,7 +21,7 @@ Short films for Centrum för Organisationsutveckling, made in code, and the page
 | `docs/video.css` | Only what the film pages add to the main site's design system |
 | `docs/video.js` | When a film's mp4 cannot load, or the connection is lost while it plays, replaces the note under the player with "Filmen gick inte att ladda" and the video element's own download link (CSP: no inline scripts) |
 | `scripts/preview.mjs`, `scripts/check-pages.mjs` | Local preview with the production CSP, and the page check |
-| `scripts/*.test.mjs` | `npm test`: invariants for `art.ts` and the text timing in `Film.tsx`, the preview server (paths, CSP, byte ranges), and the synthesised wav files (format, length, the holes where the stamps land) |
+| `scripts/*.test.mjs` | `npm test`: invariants for `art.ts` and the text timing in `Film.tsx`, the preview server (paths, CSP, byte ranges), the committed mp4 (index first, same length as the film), and the synthesised wav files (format, length, the holes where the stamps land) |
 
 ## Architecture
 

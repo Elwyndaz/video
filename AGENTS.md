@@ -5,9 +5,9 @@ Read `C:\dev\CLAUDE.md` first. What this repo is: `CONTEXT.md`.
 ## Verify
 
 - `npm run check`: type-check.
-- `npm test`: Node tests for `art.ts`, the preview server and the wav files (rebuilds `public/myter`, about 3 s).
+- `npm test`: Node tests for `art.ts`, the committed mp4, the preview server and the wav files (rebuilds `public/myter`, about 3 s).
 - `npm run render`: rebuilds audio, renders `docs/myter/myter.mp4`.
-- `npm run preview` (`PORT=` to move it off 4391) in one terminal, `npm run check:pages` in another (`CHROMIUM=/path/to/chromium` if playwright has no browser of its own): every page at four widths, fails on console errors (CSP included), horizontal overflow, a video that will not play, an axe WCAG 2.2 AA violation, or missing link preview tags (og:url must equal the canonical, og.png must match its stated size); last, with the mp4 blocked and with the connection lost midway, the film page must say the film failed and link the download. After a push: `node scripts/check-pages.mjs https://orgutveckling.se`.
+- `npm run preview` (`PORT=` to move it off 4391) in one terminal, `npm run check:pages` in another (`CHROMIUM=/path/to/chromium` if playwright has no browser of its own): every page at four widths, fails on console errors (CSP included), horizontal overflow, a video that will not play, an axe WCAG 2.2 AA violation, or missing link preview tags (og:url must equal the canonical, og.png must match its stated size); then the film must fit whole in a low window, the film page must say the film failed and link the download (mp4 blocked, connection lost midway), and must not say so on a return visit. After a push: `node scripts/check-pages.mjs https://orgutveckling.se`.
 - A green check is not visual acceptance. Render stills (`npx remotion still src/index.ts Myter out/x.png --frame=N`) and look at them, and look at the page screenshots in `out/`.
 
 ## Learned the hard way

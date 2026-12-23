@@ -13,6 +13,9 @@
 
 ## Built
 
+- 2026-12-23 round 4: a returning visitor in Chromium was told "Filmen gick inte att ladda" under a film that plays (live 8 of 8 on reload and Back, 0 after); `check:pages` revisits the page and failed before (see HANDOFF).
+- 2026-12-23 round 4: the whole film fits on a laptop and a phone held sideways (720 px high in room for 549 and 309 before); `check:pages` measures both and failed before.
+- 2026-12-23 round 4: `/style.css?v=2026-12-23e` and `/site.js?v=2026-12-23b` like the main site; `npm test` checks that the mp4 starts while downloading and is as long as the film.
 - 2026-12-23 round 3, full read: when the connection was lost for good while the film loaded or played, the player stopped and the note still said "Går att se utan ljud"; `docs/video.js` listened only for a film that never starts. Now the same "Filmen gick inte att ladda" with reload and link. `check:pages` has a 14th check, FAIL on live before (see HANDOFF).
 - 2026-12-23 round 3: the pages load `/style.css?v=2026-12-23c` like the main site; live `check:pages` failed 3 of 13 on the drift before.
 - 2026-12-23 quota batch: remotion 4.0.551 and `npm audit fix`, 9 findings to 0 in the render tools; frame 600 byte-identical, film not re-rendered (see HANDOFF).
