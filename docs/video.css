@@ -3,3 +3,11 @@
 .film{max-width:720px;margin:clamp(24px,3vw,40px) auto 0}
 .film video{display:block;width:100%;height:auto;aspect-ratio:1/1;background:#111522;border:1px solid var(--black)}
 .film-note{font:400 12px/1.7 var(--mono);color:var(--dampad);margin-top:14px;max-width:none;text-align:center}
+/* Knapparna ligger över slutkortets adressruta (53 till 73 % ned), med plats kvar för spelarens egna kontroller under. */
+.film-frame{position:relative}
+.film-end{position:absolute;left:1px;right:1px;top:53%;height:20%;display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,20px);background:#111522}
+.film-end[hidden]{display:none}
+.film-end a{display:flex;align-items:center;min-height:44px;padding:0 clamp(12px,3vw,28px);font:500 clamp(14px,2.2vw,17px)/1 var(--sans);color:#111522;background:#f2b94b;border:1px solid #f2b94b;text-decoration:none;transition:background var(--t),color var(--t)}
+.film-end a+a{color:#f2e7c7;background:transparent;border-color:#f2e7c7}
+.film-end a:hover{color:#111522;background:#f2e7c7;border-color:#f2e7c7}
+.film-end a:focus-visible{outline-color:#f2e7c7}

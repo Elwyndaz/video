@@ -5,11 +5,15 @@
   "scripts": {
     "prep": "node scripts/myter-audio.mjs",
     "check": "tsc --noEmit",
-    "test": "node --no-warnings --test scripts/art.test.mjs scripts/preview.test.mjs scripts/myter-audio.test.mjs",
+    "test": "node --no-warnings --test scripts/art.test.mjs scripts/timing.test.mjs scripts/preview.test.mjs scripts/myter-audio.test.mjs",
     "preview": "node scripts/preview.mjs",
     "check:pages": "node scripts/check-pages.mjs",
+    "check:stills": "npm run prep && node --no-warnings scripts/check-stills.mjs",
+    "check:claims": "node --no-warnings scripts/check-claims.mjs",
     "studio": "npm run prep && remotion studio src/index.ts",
-    "render": "npm run prep && remotion render src/index.ts Myter docs/myter/myter.mp4 --crf=24"
+    "render": "npm run prep && remotion render src/index.ts Myter docs/myter/myter.mp4 --crf=24 && npm run render:images",
+    "render:images": "remotion still src/index.ts --frame=0 MyterPoster docs/myter/poster.webp --image-format=webp && remotion still src/index.ts --frame=0 MyterPoster docs/myter/poster.jpg --image-format=jpeg && remotion still src/index.ts --frame=0 MyterOg docs/myter/og.png",
+    "render:clips": "npm run prep && node --no-warnings scripts/render-clips.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.551",
@@ -21,7 +25,9 @@
   "devDependencies": {
     "@types/react": "^19.0.0",
     "axe-core": "^4.14.0",
+    "pixelmatch": "^8.0.0",
     "playwright": "^1.62.1",
+    "pngjs": "^7.0.0",
     "typescript": "^7.0.2"
   }
 }

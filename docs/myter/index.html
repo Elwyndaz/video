@@ -27,7 +27,7 @@
 <meta name="twitter:image:alt" content="Pixelfigurer på ett kontor. En skylt säger: Nadja använder MBTI!">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/style.css?v=2026-12-23b">
-<link rel="stylesheet" href="/video/video.css?v=3">
+<link rel="stylesheet" href="/video/video.css?v=4">
 <link rel="preload" as="image" href="/video/myter/poster.webp" type="image/webp" fetchpriority="high">
 </head>
 <body>
@@ -71,10 +71,16 @@
 
   <section class="film">
     <div>
-      <video controls playsinline preload="metadata" poster="/video/myter/poster.webp" width="1080" height="1080" aria-label="Fem myter utan stöd i forskningen, film på cirka en minut">
+      <div class="film-frame">
+      <video data-starts="mbti=6.15 larstilar=18.95 sju-procent=31.75 power-pose=44.55 brainstorm=57.35" controls playsinline preload="metadata" poster="/video/myter/poster.webp" width="1080" height="1080" aria-label="Fem myter utan stöd i forskningen, film på cirka en minut">
         <source src="/video/myter/myter.mp4" type="video/mp4">
         <a href="/video/myter/myter.mp4">Ladda ner filmen (mp4, 11 MB)</a>
       </video>
+      <div class="film-end" hidden>
+        <a href="/forskning/">Forskningen</a>
+        <a href="/utbildningar.html">Utbildningar</a>
+      </div>
+      </div>
       <p class="film-note">Går att se utan ljud. All text står i bild.</p>
     </div>
   </section>
@@ -157,6 +163,6 @@
 </footer>
 
 <script src="/site.js?v=2026-12-09c"></script>
-<script src="/video/video.js?v=1"></script>
+<script src="/video/video.js?v=2"></script>
 </body>
 </html>

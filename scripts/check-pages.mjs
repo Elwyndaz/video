@@ -1,4 +1,4 @@
-// Verdict for a /video/ page: header, menus, footer links and the borrowed CSS/JS versions match the main site, claim counts match /forskning/, no console errors, no horizontal overflow at four widths, the video can play, no axe WCAG 2.2 AA violations, link preview tags and image in place, and the film page says so when its mp4 cannot load. Screenshots to out/.
+// Verdict for a /video/ page: header, menus, footer links and the borrowed CSS/JS versions match the main site, claim counts match /forskning/, no console errors, no horizontal overflow at four widths, the video can play, no axe WCAG 2.2 AA violations, link preview tags and image in place, the film page says so when its mp4 cannot load, shows its two links when the film ends, and opens at a myth from a #link. Screenshots to out/.
 // Usage: npm run preview (in another terminal), then npm run check:pages. Against live: node scripts/check-pages.mjs https://orgutveckling.se
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -98,6 +98,36 @@ for (const [path, status] of [["/video/myter/", 200], ["/video/", 200], ["/video
   const bad = !note.includes("gick inte att ladda") || !link;
   if (bad) failed++;
   console.log(`${bad ? "FAIL" : "ok  "} /video/myter/ mp4 blocked: ${note.trim() || "no note"}${link ? "" : ", no download link"}`);
+  await page.close();
+}
+// When the film ends, the two links lie over the picture, clear of the player's controls, and go away on replay. A #link to a myth opens the film there, paused.
+for (const width of [320, 1440]) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  await page.goto(base + "/video/myter/#power-pose", { waitUntil: "load" });
+  const wrong = [];
+  const at = () => page.evaluate(() => { const v = document.querySelector("video"); return `${v.currentTime.toFixed(2)} ${v.paused}`; });
+  const start = await page.waitForFunction(() => document.querySelector("video").currentTime > 0 && document.querySelector("video").dataset.starts.match(/power-pose=(\S+)/)[1], null, { timeout: 10000 }).then((h) => h.jsonValue(), () => "none");
+  if (await at() !== `${start} true`) wrong.push(`#power-pose opens at ${await at()}, expected ${start} paused`);
+  await page.evaluate(() => { location.hash = "mbti"; });
+  await page.waitForTimeout(300);
+  if (!(await at()).startsWith("6.")) wrong.push(`#mbti after load gives ${await at()}`);
+  const links = page.locator(".film-end a");
+  if (await links.first().isVisible()) wrong.push("links visible before the end");
+  await page.evaluate(() => { const v = document.querySelector("video"); v.muted = true; v.currentTime = 81; return v.play(); });
+  await links.first().waitFor({ timeout: 10000 }).catch(() => wrong.push("no links after the end"));
+  const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")).join(" "));
+  if (hrefs !== "/forskning/ /utbildningar.html") wrong.push(`links go to ${hrefs}`);
+  // Chromium's own controls take the lowest 72 px or so.
+  const clear = await page.evaluate(() => {
+    const v = document.querySelector("video").getBoundingClientRect();
+    return [...document.querySelectorAll(".film-end a")].every((a) => { const r = a.getBoundingClientRect(); return r.left >= v.left && r.right <= v.right && r.height >= 44 && v.bottom - r.bottom >= 72 && a.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
+  });
+  if (!clear) wrong.push("links covered, outside the picture or over the controls");
+  await page.locator(".film").screenshot({ path: `out/film-end-${width}.png` });
+  await page.evaluate(() => document.querySelector("video").play());
+  if (await links.first().isVisible()) wrong.push("links still there on replay");
+  if (wrong.length) failed++;
+  console.log(`${wrong.length ? "FAIL" : "ok  "} /video/myter/ @${width} #links and end links${wrong.length ? ": " + wrong.join(" | ") : ""}`);
   await page.close();
 }
 await browser.close();
