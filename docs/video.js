@@ -8,9 +8,9 @@ for (const v of document.querySelectorAll("video")) {
     note.setAttribute("role", "status");
     note.replaceChildren("Filmen gick inte att ladda. Ladda om sidan, eller: ", download.cloneNode(true));
   };
-  // The error may already have fired before this script ran.
-  if (v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) fail();
-  else src.addEventListener("error", fail);
+  src.addEventListener("error", fail);
+  // The error may already have fired before this script ran. NO_SOURCE is also the state while the browser is still choosing the source (every return visit in Chromium), so ask when the page has loaded: the load event waits for that choice.
+  addEventListener("load", () => { if (v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) fail(); });
   // A connection lost for good while the film loads or plays: the browser gives up after about 30 s and says so on the video, not on the source.
   v.addEventListener("error", fail);
 }

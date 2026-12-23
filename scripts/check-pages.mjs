@@ -1,4 +1,4 @@
-// Verdict for a /video/ page: header, menus, footer links and the borrowed CSS/JS versions match the main site, claim counts match /forskning/, no console errors, no horizontal overflow at four widths, the video can play, no axe WCAG 2.2 AA violations, link preview tags and image in place, and the film page says so when its mp4 cannot load. Screenshots to out/.
+// Verdict for a /video/ page: header, menus, footer links and the borrowed CSS/JS versions match the main site, claim counts match /forskning/, no console errors, no horizontal overflow at four widths, the video can play, no axe WCAG 2.2 AA violations, link preview tags and image in place, and the film page says so when its mp4 cannot load, and only then. Screenshots to out/.
 // Usage: npm run preview (in another terminal), then npm run check:pages. Against live: node scripts/check-pages.mjs https://orgutveckling.se
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -103,6 +103,25 @@ for (const lost of [false, true]) {
   const bad = !note.includes("gick inte att ladda") || !link;
   if (bad) failed++;
   console.log(`${bad ? "FAIL" : "ok  "} /video/myter/ mp4 ${lost ? "lost midway" : "blocked"}: ${note.trim() || "no note"}${link ? "" : ", no download link"}`);
+  await page.close();
+}
+// Coming back with the film in the cache: Chromium then runs video.js while it is still choosing the source, which looks like a failure. A film that works must not be called broken.
+{
+  const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+  const said = [];
+  const look = async (how) => {
+    await page.waitForFunction(() => document.querySelector("video").readyState >= 1);
+    if ((await page.locator(".film-note").textContent()).includes("gick inte att ladda")) said.push(how);
+  };
+  await page.goto(base + "/video/myter/", { waitUntil: "load" });
+  await look("first visit");
+  await page.reload({ waitUntil: "load" });
+  await look("reload");
+  await page.goto(base + "/video/", { waitUntil: "load" });
+  await page.goBack({ waitUntil: "load" });
+  await look("back");
+  if (said.length) failed++;
+  console.log(`${said.length ? "FAIL" : "ok  "} /video/myter/ cached film: ${said.length ? "called broken on " + said.join(", ") : "not called broken"}`);
   await page.close();
 }
 await browser.close();
