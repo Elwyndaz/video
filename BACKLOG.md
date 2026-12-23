@@ -2,10 +2,13 @@
 
 ## Now
 
+- [ ] `[P1]` Push the 2026-12-23 round 2 work (branch `kvot2/2026-12-23`, worktree `C:\dev\_wt\video-1223d`) to main and verify with `node scripts/check-pages.mjs https://orgutveckling.se`: auto mode blocked the push. Nothing of it is live.
 - [ ] `[P1]` LinkedIn Post Inspector on `https://orgutveckling.se/video/myter/`, confirm `og.png` renders (needs Patrik's login).
 
 ## Later
 
+- [ ] `[P2]` The film's end card says "230 påståenden", `/forskning/` and the page say 245. Fix `outro.card` and render again (about 11 MB in git): Patrik's call when.
+- [ ] `[P2]` Watch and listen to the five clips in `C:\dev\_wt\video-1223d\out\clips\` (or `npm run render:clips`) before posting: the title says FEM MYTER, the boxes at the top show 1 to 5, and Nadja jumps to the next desk at the cut (Patrik).
 - [ ] `[P3]` Pages say "ca en minut" (`docs/index.html` register, `docs/myter/index.html` eyebrow, meta description, video aria-label) but the film is 81,6 s, and the player shows 1:21: Patrik's call on wording.
 - [ ] `[P3]` MBTI flip (ENFP to INTJ changes three letters, a one-letter flip is the typical case): Patrik's call on wording.
 - [ ] `[P3]` Link to `/video/` from the main site, if the films should be findable without a shared link. Pages are `noindex` today.
@@ -18,6 +21,15 @@
 - 2026-12-23 round 4: `/style.css?v=2026-12-23e` and `/site.js?v=2026-12-23b` like the main site; `npm test` checks that the mp4 starts while downloading and is as long as the film.
 - 2026-12-23 round 3, full read: when the connection was lost for good while the film loaded or played, the player stopped and the note still said "Går att se utan ljud"; `docs/video.js` listened only for a film that never starts. Now the same "Filmen gick inte att ladda" with reload and link. `check:pages` has a 14th check, FAIL on live before (see HANDOFF).
 - 2026-12-23 round 3: the pages load `/style.css?v=2026-12-23c` like the main site; live `check:pages` failed 3 of 13 on the drift before.
+- 2026-12-23 round 2, eight proposals Patrik approved 2026-12-02, commit `ad23865` unless stated (see HANDOFF):
+  - `4064bcd9aa87e751`: links Forskningen and Utbildningar over the end card when the film ends.
+  - `8e8d4d6153805586`: `npm run check:stills`, 12 reference frames in `test/stills/`.
+  - `209926706ec90ae2`: `npm run render:clips`, five clips of 28,8 to 30,4 s.
+  - `9df5306be687d265`: `npm run render` also makes `poster.webp`, `poster.jpg` and `og.png`.
+  - `07bfddfbef51903a`: a `claim` per myth and `npm run check:claims`. Its optional direct links to the five claims were left out: the page shows only the film (Patrik 2026-10-09).
+  - `5aab9247e2411635`: `/video/myter/#mbti` and four more open the film at that myth.
+  - `25774bfc513a815b`: reading speed test, at most 17 characters per second, on the times in `timing.ts`.
+  - `488e794087ad8576`: already built 2026-11-24, `check:pages` compares header, menus and footer with the main site.
 - 2026-12-23 quota batch: remotion 4.0.551 and `npm audit fix`, 9 findings to 0 in the render tools; frame 600 byte-identical, film not re-rendered (see HANDOFF).
 - 2026-12-23 quota batch: at 200 % text the footer no longer breaks words mid-letter ("UTBILDNINGAR" two letters per line at 390 px). Fixed in `elwyndaz.github.io` (`69a750a`, `@container` rules in em on the footer); the pages load `/style.css?v=2026-12-23b` and `/site.js?v=2026-12-09c` like the main site. Live `check:pages` failed 3 of 13 on the `site.js` drift before (see HANDOFF).
 - 2026-12-09 night lane 14: when the mp4 cannot load (offline, a dropped connection, a 404) the film page said nothing: the player sat at 0:00 with a dead play button. `docs/video.js` now replaces the note under the player with "Filmen gick inte att ladda. Ladda om sidan, eller: Ladda ner filmen (mp4, 11 MB)"; `check:pages` blocks the mp4 and failed on it before (see HANDOFF).

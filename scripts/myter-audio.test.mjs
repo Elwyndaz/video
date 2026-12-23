@@ -7,6 +7,7 @@ import { readFileSync, rmSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { beats } from "../src/myter/script.ts";
+import * as c from "../src/myter/timing.ts";
 
 const SR = 44100;
 // Clear first, so the tests read what this run wrote and not files left by an earlier one.
@@ -19,13 +20,6 @@ function wav(name) {
   return { b, n, at: (i) => b.readInt16LE(44 + i * 2) };
 }
 
-// Film.tsx cannot load in Node; its frame constants are read from the source, as in art.test.mjs.
-const src = readFileSync(new URL("../src/myter/Film.tsx", import.meta.url), "utf8");
-const c = { beats };
-for (const name of ["BAR", "INTRO", "BEAT", "OUTRO", "TOTAL", "STAMP", "OUTRO_STAMP"]) {
-  const expr = src.match(new RegExp(`const ${name} = ([^;]+);`))[1];
-  c[name] = Function(...Object.keys(c), `return ${expr}`)(...Object.values(c));
-}
 const sample = (frame) => Math.round((frame / 30) * SR);
 const silent = (w, from, to) => {
   for (let i = from; i < to; i++) if (w.at(i) !== 0) return false;

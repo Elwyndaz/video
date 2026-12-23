@@ -1,8 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
-import { AbsoluteFill, Audio, Easing, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Easing, Freeze, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont } from "@remotion/google-fonts/PixelifySans";
 import { HOME, WORLD, foreground, office, person, stations, type Pose, type Rect } from "./art";
 import { beats, intro, names, outro, type Who } from "./script";
+import { ARRIVE, ATTACK, BEAT, CAPTION_FOR, INTRO, LINE, LINE_FOR, OUTRO, OUTRO_LINE_FOR, OUTRO_REPLY_FOR, OUTRO_STAMP, POSTER, REPLY, REPLY_FOR, STAMP, VERDICT, VERDICT_FOR, startOf, typed, typing } from "./timing";
 
 const { fontFamily } = loadFont("normal", { weights: ["400", "700"], subsets: ["latin"] });
 
@@ -14,25 +15,6 @@ const AMBER = "#f2b94b";
 const TEAL = "#69d2c7";
 const RUST = "#d65f56";
 
-// One bar of the score (scripts/myter-audio.mjs) is 48 frames. Everything cuts on it.
-const BAR = 48;
-const INTRO = 3 * BAR;
-const BEAT = 8 * BAR;
-const OUTRO = INTRO + beats.length * BEAT;
-export const TOTAL = OUTRO + 8 * BAR;
-// Inside one myth: Nadja walks over, says her line, attacks, gets a reply, and the stamp lands in the hole in the music.
-// The verdict then stays up alone, into the next walk. Nothing else types while it is readable.
-const ARRIVE = 40;
-const LINE = 44;
-const ATTACK = 168;
-const REPLY = 212;
-const STAMP = 6 * BAR;
-const VERDICT = STAMP + 12;
-const LINGER = ARRIVE;
-const OUTRO_STAMP = 3 * BAR;
-const CHARS_PER_FRAME = 2;
-const typing = (s: string) => Math.ceil(s.length / CHARS_PER_FRAME);
-
 // The picture (art.ts) is drawn on a logical grid. The camera shows a 135 px square of it, eight screen pixels to one,
 // starting at row TOP so the floor sits just above the dialogue box.
 const VIEW = 135;
@@ -40,7 +22,6 @@ const TOP = 26;
 
 type Colleague = Exclude<Who, "nadja">;
 const PARTNERS: Colleague[] = [...beats.map((b) => b.reply[0]), "liv"];
-const startOf = (k: number) => (k < beats.length ? INTRO + k * BEAT : OUTRO);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const hold = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = { ...hold, easing: Easing.inOut(Easing.cubic) } as const;
@@ -124,7 +105,7 @@ const World = () => {
 
 const Typed = ({ children, from = 0 }: { children: string; from?: number }) => {
   const f = useCurrentFrame();
-  const n = clamp(Math.floor((f - from) * CHARS_PER_FRAME), 0, children.length);
+  const n = clamp(typed(f - from), 0, children.length);
   // The untyped tail stays in the layout, invisible, so words do not jump lines mid-sentence.
   return (
     <>
@@ -303,11 +284,11 @@ export const Film = () => (
     ))}
 
     {beats.map((beat, i) => (
-      <Sequence key={beat.attack} from={INTRO + i * BEAT} durationInFrames={BEAT + LINGER} layout="none">
-        <Sequence from={LINE} durationInFrames={REPLY - LINE - 4}>
+      <Sequence key={beat.attack} from={startOf(i)} durationInFrames={VERDICT + VERDICT_FOR} layout="none">
+        <Sequence from={LINE} durationInFrames={LINE_FOR}>
           <Dialogue who="nadja">{beat.line}</Dialogue>
         </Sequence>
-        <Sequence from={REPLY} durationInFrames={BEAT - REPLY - 30}>
+        <Sequence from={REPLY} durationInFrames={REPLY_FOR}>
           <Dialogue who={beat.reply[0]}>{beat.reply[1]}</Dialogue>
         </Sequence>
         <Sequence from={ATTACK} durationInFrames={44}>
@@ -316,16 +297,16 @@ export const Film = () => (
         <Sequence from={STAMP} durationInFrames={56}>
           <Stamp duration={56} />
         </Sequence>
-        <Sequence from={VERDICT} durationInFrames={BEAT + LINGER - VERDICT}>
-          <Verdict duration={BEAT + LINGER - VERDICT}>{beat.verdict}</Verdict>
+        <Sequence from={VERDICT} durationInFrames={VERDICT_FOR}>
+          <Verdict duration={VERDICT_FOR}>{beat.verdict}</Verdict>
         </Sequence>
       </Sequence>
     ))}
 
-    <Sequence from={OUTRO + LINE} durationInFrames={80}>
+    <Sequence from={OUTRO + LINE} durationInFrames={OUTRO_LINE_FOR}>
       <Dialogue who="nadja">{outro.line}</Dialogue>
     </Sequence>
-    <Sequence from={OUTRO + 126} durationInFrames={58}>
+    <Sequence from={OUTRO + 126} durationInFrames={OUTRO_REPLY_FOR}>
       <Dialogue who="liv">{outro.reply}</Dialogue>
     </Sequence>
     <Sequence from={OUTRO + OUTRO_STAMP} durationInFrames={40}>
@@ -333,7 +314,7 @@ export const Film = () => (
     </Sequence>
 
     <Hud />
-    <Sequence from={68} durationInFrames={INTRO - 72}>
+    <Sequence from={68} durationInFrames={CAPTION_FOR}>
       <Caption>{intro}</Caption>
     </Sequence>
     <Sequence durationInFrames={70}>
@@ -346,5 +327,20 @@ export const Film = () => (
     {/* CRT finish: scanlines and a vignette over everything. */}
     <AbsoluteFill style={{ background: "repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 2px, transparent 2px 8px)", pointerEvents: "none" }} />
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.5) 100%)", pointerEvents: "none" }} />
+  </AbsoluteFill>
+);
+
+export const Poster = () => (
+  <Freeze frame={POSTER}>
+    <Film />
+  </Freeze>
+);
+
+// The link preview, 1200×630: the poster without the HUD and the dialogue box, which the 1080 px square is too tall for.
+export const Og = () => (
+  <AbsoluteFill style={{ background: INK }}>
+    <div style={{ position: "absolute", width: 1080, height: 1080, left: 60, top: 0, transform: "translateY(-111px) scale(1.0593)", transformOrigin: "top center" }}>
+      <Poster />
+    </div>
   </AbsoluteFill>
 );

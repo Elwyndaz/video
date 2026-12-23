@@ -1,11 +1,9 @@
-// Invariants for the drawn picture (src/myter/art.ts) and the text timing in Film.tsx. Run: npm test
+// Invariants for the drawn picture (src/myter/art.ts). Run: npm test
 // They do not judge how the film looks; stills do that (AGENTS.md). They catch what a still can miss:
 // half pixels, a mirrored sprite that drifts, a lift that moves the shadow, parallax that leaks into the room.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { FLOOR, HOME, WORLD, foreground, office, person, stations } from "../src/myter/art.ts";
-import { beats, outro } from "../src/myter/script.ts";
 
 const WHO = ["nadja", "liv", "goran", "mira"];
 const POSES = ["stand", "walk", "sit", "cast", "power"];
@@ -180,22 +178,4 @@ test("foreground: leaves slide at 0,3 of the camera", () => {
   wellFormed(a, "foreground");
   assert.deepEqual(foreground(100), a.map(([x, ...rest]) => [x - 30, ...rest]));
   assert.deepEqual(foreground(15), a.map(([x, ...rest]) => [x - 4, ...rest]), "4,5 rounds to whole pixels");
-});
-
-// Film.tsx cannot load in Node (fonts, JSX). Its timing constants are read from the source instead.
-test("text: every line is fully typed with at least a second left to read", () => {
-  const src = readFileSync(new URL("../src/myter/Film.tsx", import.meta.url), "utf8");
-  const c = {};
-  for (const name of ["BAR", "ARRIVE", "LINE", "REPLY", "STAMP", "VERDICT", "LINGER", "CHARS_PER_FRAME", "BEAT"]) {
-    const expr = src.match(new RegExp(`const ${name} = ([^;]+);`))[1];
-    c[name] = Function(...Object.keys(c), `return ${expr}`)(...Object.values(c));
-  }
-  const typed = (s) => 6 + Math.ceil(s.length / c.CHARS_PER_FRAME);
-  const READ = 30;
-  for (const b of beats) {
-    assert.ok(typed(b.line) + READ <= c.REPLY - c.LINE - 4, `line: ${b.line}`);
-    assert.ok(typed(b.reply[1]) + READ <= c.BEAT - c.REPLY - 30, `reply: ${b.reply[1]}`);
-    assert.ok(typed(b.verdict) + READ <= c.BEAT + c.LINGER - c.VERDICT, `verdict: ${b.verdict}`);
-  }
-  assert.ok(typed(outro.line) + READ <= 80, `outro: ${outro.line}`);
 });
