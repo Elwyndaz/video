@@ -2,6 +2,7 @@
 
 ## Now
 
+- [ ] `[P1]` Land the eight proposals Patrik approved 2026-12-02: local branch `kvot5-land/2026-12-23`, merged with main and checked 2026-12-23, not live. Auto mode denied the push in round 2, so it waits for Patrik's yes. Then `node scripts/check-pages.mjs https://orgutveckling.se`.
 - [ ] `[P1]` LinkedIn Post Inspector on `https://orgutveckling.se/video/myter/`, confirm `og.png` renders (needs Patrik's login).
 
 ## Later
@@ -13,6 +14,7 @@
 
 ## Built
 
+- 2026-12-23 round 5 review: today's ten commits on main are sound, nothing changed; two faults in the unlanded round 2 work fixed on `kvot5-land/2026-12-23` (see HANDOFF).
 - 2026-12-23 round 4: a returning visitor in Chromium was told "Filmen gick inte att ladda" under a film that plays (live 8 of 8 on reload and Back, 0 after); `check:pages` revisits the page and failed before (see HANDOFF).
 - 2026-12-23 round 4: the whole film fits on a laptop and a phone held sideways (720 px high in room for 549 and 309 before); `check:pages` measures both and failed before.
 - 2026-12-23 round 4: `/style.css?v=2026-12-23e` and `/site.js?v=2026-12-23b` like the main site; `npm test` checks that the mp4 starts while downloading and is as long as the film.
