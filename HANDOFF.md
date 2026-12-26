@@ -85,3 +85,5 @@ The first version in the kontoret repo (`film/`) was removed 2026-10-09; this re
 - Sidorna: `twitter:*` och `og:image:type` som på huvudsajten, pilarna i registerraderna `aria-hidden`.
 - Efter merge och deploy: `node scripts/check-pages.mjs https://orgutveckling.se` ska ge 8 av 8 (live saknar twitter-taggarna tills dess och fallerar på dem).
 - Inte gjort: Remotion-beroendenas 10 high i `npm audit` (kräver Remotion-uppgradering), LinkedIn Post Inspector.
+
+**2026-12-26, released (EdgeDeck-batch):** `kvot5-land/2026-12-23` is on main (568d78d) with Patrik's yes, Pages run 51962459126. 43/43 tests, `check:pages` all ok locally, live `video.js` equals the repo.
