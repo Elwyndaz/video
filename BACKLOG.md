@@ -20,6 +20,7 @@
 
 ## Built
 
+- 2026-12-29 the list of myths on a slow network: the myth you click is marked at once (the old one stayed marked for 2,5 s when the film answered that late), and a link with a stray `)` or `.` after it still opens at its myth. `check:pages` failed 7 of 24 on both before, 24 of 24 after (see HANDOFF).
 - 2026-12-29 the five myths by name beside the film (under it on a phone): a click plays that myth, the one on screen is marked, "Dela MBTI" shares or copies a link to it. The `#links` existed since 2026-12-23 but nothing on the page showed them. `check:pages` 24 of 24, the four new checks failed on live before; tried in Chromium, Firefox and WebKit (see HANDOFF).
 - 2026-12-23 round 5 review: today's ten commits on main are sound, nothing changed; two faults in the unlanded round 2 work fixed on `kvot5-land/2026-12-23` (see HANDOFF).
 - 2026-12-23 round 4: a returning visitor in Chromium was told "Filmen gick inte att ladda" under a film that plays (live 8 of 8 on reload and Back, 0 after); `check:pages` revisits the page and failed before (see HANDOFF).

@@ -27,9 +27,11 @@ for (const end of document.querySelectorAll(".film-end")) {
 // /video/myter/#mbti opens the film at that myth, paused. The times come from src/myter/timing.ts; npm test compares them.
 for (const v of document.querySelectorAll("video[data-starts]")) {
   const starts = new Map(v.dataset.starts.split(" ").map((s) => s.split("=")));
+  // Only the letters: a link pasted into a sentence may bring a ")" or "." along.
+  const linked = () => starts.get(/^[a-z-]*/.exec(location.hash.slice(1).toLowerCase())[0]);
   let asked;
   const jump = () => {
-    const at = starts.get(location.hash.slice(1).toLowerCase());
+    const at = linked();
     if (!at) return;
     v.currentTime = asked = Number(at);
     // WebKit drops a seek made while the film is still loading and lands on 0, or while an earlier jump is under way and lands on that myth: ask once more, but only then, or a viewer who has moved on is pulled back.
@@ -51,15 +53,19 @@ for (const v of document.querySelectorAll("video[data-starts]")) {
   const status = myths.querySelector(".film-shared");
   let current;
   const mark = () => {
+    // Until the film can be moved, the address says where it will start.
+    const at = v.readyState >= HTMLMediaElement.HAVE_METADATA ? v.currentTime : Number(linked() ?? 0);
     // A browser may land a hair before the time it was asked for.
-    const now = v.currentTime < Number(v.dataset.end) ? chips.findLast((a) => Number(starts.get(a.hash.slice(1))) <= v.currentTime + 0.05) : undefined;
+    const now = at < Number(v.dataset.end) ? chips.findLast((a) => Number(starts.get(a.hash.slice(1))) <= at + 0.05) : undefined;
     if (now === current) return;
     current?.removeAttribute("aria-current");
     now?.setAttribute("aria-current", "true");
     current = now;
     share.textContent = `Dela ${now ? now.textContent : "filmen"}`;
   };
-  for (const type of ["timeupdate", "seeked", "loadedmetadata"]) v.addEventListener(type, mark);
+  // "seeking" comes at once, "seeked" only when the picture is there: seconds later on a slow network.
+  for (const type of ["timeupdate", "seeking", "seeked", "loadedmetadata"]) v.addEventListener(type, mark);
+  mark();
   for (const a of chips) a.addEventListener("click", (e) => {
     // Ctrl, Cmd and Shift open the link in a new tab or window, as on any link.
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -67,6 +73,7 @@ for (const v of document.querySelectorAll("video[data-starts]")) {
     history.replaceState(null, "", a.hash);
     // Without metadata the listener above is still waiting, and reads the address when it comes.
     if (v.readyState >= HTMLMediaElement.HAVE_METADATA) jump();
+    else mark();
     v.play().catch(() => {});
     v.parentElement.scrollIntoView({ block: "nearest" });
   });

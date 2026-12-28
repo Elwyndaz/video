@@ -146,6 +146,10 @@ for (const [width, height] of [[320, 900], [852, 393], [1440, 900]]) {
   await page.evaluate(() => { location.hash = "mbti"; });
   await page.waitForTimeout(300);
   if (!(await at()).startsWith("6.")) wrong.push(`#mbti after load gives ${await at()}`);
+  // A link pasted into a sentence brings the character after it along.
+  await page.evaluate(() => { location.hash = "sju-procent)."; });
+  await page.waitForTimeout(300);
+  if (!(await at()).startsWith("31.")) wrong.push(`#sju-procent). gives ${await at()}`);
   // A viewer who moves the film while the jump is still loading stays where they went.
   await page.evaluate(() => { addEventListener("hashchange", () => { document.querySelector("video").currentTime = 70; }, { once: true }); location.hash = "larstilar"; });
   await page.waitForTimeout(1000);
@@ -193,6 +197,12 @@ for (const [width, height] of [[320, 900], [393, 852], [1280, 800], [1280, 633]]
     await expect("click", 19, 22, "#larstilar", "Lärstilar", true);
     const seen = await page.evaluate(() => { const r = document.querySelector("video").getBoundingClientRect(); return r.top >= document.querySelector(".site-header").offsetHeight - 1 && r.bottom <= innerHeight + 1; });
     if (!seen) wrong.push("the film is not whole in view after a click");
+    // On a slow network the picture comes seconds after the click: the list must answer at once, not keep the old myth marked.
+    const atOnce = await page.evaluate(() => new Promise((done) => {
+      document.querySelector("video").addEventListener("seeking", () => done(document.querySelector(".film-share").textContent), { once: true });
+      document.querySelector('.film-myths a[href="#power-pose"]').click();
+    }));
+    if (atOnce !== "Dela Power pose") wrong.push(`while the jump loads the button says ${atOnce}`);
     await seek(27);
     await styles.click();
     await expect("same click again", 19, 22, "#larstilar", "Lärstilar", true);
@@ -228,6 +238,8 @@ for (const [width, height] of [[320, 900], [393, 852], [1280, 800], [1280, 633]]
     await slow.locator('.film-myths a[href="#mbti"]').click({ timeout: 5000 });
     await slow.locator('.film-myths a[href="#sju-procent"]').click({ timeout: 5000 });
     const early = await slow.evaluate(() => document.querySelector("video").readyState);
+    const waiting = await slow.locator(".film-share").textContent();
+    if (waiting !== "Dela Sju procent") wrong.push(`click before the film has loaded: the button says ${waiting}`);
     release();
     const landed = await slow.waitForFunction(() => { const v = document.querySelector("video"); return v.currentTime > 31.8 && v.currentTime < 40 && !v.paused; }, null, { timeout: 10000 }).then(() => true, () => false);
     if (early || !landed) wrong.push(`click before the film has loaded: readyState ${early}, ${landed ? "landed" : "never got there"}`);
