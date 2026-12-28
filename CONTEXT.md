@@ -19,7 +19,7 @@ Short films for Centrum för Organisationsutveckling, made in code, and the page
 | `docs/index.html` | Register of all films |
 | `docs/404.html` | Copy of the main site's `404.html`: Pages serves it for any missing path under `/video/` (without it, GitHub's English page). Copy it again when the main site's one changes; `check:pages` fails on chrome drift |
 | `docs/video.css` | Only what the film pages add to the main site's design system |
-| `docs/video.js` | When a film's mp4 cannot load, or the connection is lost while it plays, replaces the note under the player with "Filmen gick inte att ladda" and the video element's own download link; when the film ends, shows the links Forskningen and Utbildningar over the end card; opens the film at a myth from the address (below). CSP: no inline scripts |
+| `docs/video.js` | When a film's mp4 cannot load, or the connection is lost while it plays, replaces the note under the player with "Filmen gick inte att ladda" and the video element's own download link; when the film ends, shows the links Forskningen and Utbildningar over the end card; opens the film at a myth from the address (below); runs the list of myths beside the film (click plays that myth, the one on screen is marked, the button shares a link to it). CSP: no inline scripts |
 | `scripts/preview.mjs`, `scripts/check-pages.mjs` | Local preview with the production CSP, and the page check |
 | `scripts/check-stills.mjs`, `test/stills/` | Reference frames of the approved film and the pixel comparison |
 | `scripts/check-claims.mjs` | Compares each `claim` in `script.ts` with live `/forskning/` |
@@ -76,7 +76,7 @@ graph LR
 - **CSP is set on the Cloudflare zone**, not here: `default-src 'self'`, no external embeds. Video is self-hosted for that reason. No YouTube or Vimeo iframes, no inline scripts.
 - **Film pages are `noindex, follow`.** They are landing pages for shared links, not search content, and are not in the main site's sitemap.
 - **URLs are folders** (`/video/myter/`), never renamed after sharing: GitHub Pages cannot redirect.
-- **A link can start at one myth:** `/video/myter/#mbti`, `#larstilar`, `#sju-procent`, `#power-pose`, `#brainstorm`. The film opens there, paused. Never rename one after sharing.
+- **A link can start at one myth:** `/video/myter/#mbti`, `#larstilar`, `#sju-procent`, `#power-pose`, `#brainstorm`. The film opens there, paused. The list beside the film (under it below 1260 px) links to the same five and plays at once. It holds names only: the page shows no verdicts, sources or transcript (Patrik 2026-10-09). `data-starts` and `data-end` on the video come from `timing.ts`, `npm test` compares them. Never rename one after sharing.
 - **Films are readable without sound.** All dialogue is on-screen text; music and cues are decoration.
 - **Every claim in a film is a claim in the research summary** (`C:\dev\forskning`), worded no stronger than it is there.
 - Swedish text: no em-dash, decimal comma, space as thousands separator.

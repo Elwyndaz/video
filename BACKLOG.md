@@ -13,8 +13,14 @@
 - [ ] `[P3]` Link to `/video/` from the main site, if the films should be findable without a shared link. Pages are `noindex` today.
 - [ ] `[P3]` UX audit 2026-11-24, both warns sit in the chrome copied from the main site, so they are fixed there first and copied here (Patrik's call, design lives in `elwyndaz.github.io`): Fitts, logo link 24 px (both menu buttons are 44 px since `style.css?v=2026-12-23c`, measured live 2026-12-23), footer links 19 to 22 px (spaced, pass WCAG 2.5.8); Von Restorff, three primary-styled actions per page (`.mobile-nav-cta`, `.btn-primary` "Begär förslag" in the closing band, `.cta-email`), on `/video/` and `/video/myter/`.
 
+- [ ] `[P3]` `needs-triage` A Swedish WebVTT text track (or a transcript) for viewers who use a screen reader: the film's text exists only in the picture. Few would notice it, and a visible transcript got a no 2026-10-09.
+- [ ] `[P3]` `needs-triage` A link from each myth to its own entry on `/forskning/`. The ids exist, but it goes against the 2026-10-09 decision that the page shows only the film.
+- [ ] `[P3]` `needs-triage` A large play button over the poster. Easy to notice, but it repeats the player's own.
+- [ ] `[P3]` `needs-triage` A quiz before or during the film. Weak: the page title already gives the answer, and it is close to the discussion questions Patrik said no to.
+
 ## Built
 
+- 2026-12-29 the five myths by name beside the film (under it on a phone): a click plays that myth, the one on screen is marked, "Dela MBTI" shares or copies a link to it. The `#links` existed since 2026-12-23 but nothing on the page showed them. `check:pages` 24 of 24, the four new checks failed on live before; tried in Chromium, Firefox and WebKit (see HANDOFF).
 - 2026-12-23 round 5 review: today's ten commits on main are sound, nothing changed; two faults in the unlanded round 2 work fixed on `kvot5-land/2026-12-23` (see HANDOFF).
 - 2026-12-23 round 4: a returning visitor in Chromium was told "Filmen gick inte att ladda" under a film that plays (live 8 of 8 on reload and Back, 0 after); `check:pages` revisits the page and failed before (see HANDOFF).
 - 2026-12-23 round 4: the whole film fits on a laptop and a phone held sideways (720 px high in room for 549 and 309 before); `check:pages` measures both and failed before.

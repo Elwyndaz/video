@@ -1,4 +1,4 @@
-// Verdict for a /video/ page: header, menus, footer links and the borrowed CSS/JS versions match the main site, claim counts match /forskning/, no console errors, no horizontal overflow at four widths, the video can play, no axe WCAG 2.2 AA violations, link preview tags and image in place, the film fits in a low window, the film page says so when its mp4 cannot load, and only then, shows its two links when the film ends, and opens at a myth from a #link. Screenshots to out/.
+// Verdict for a /video/ page: header, menus, footer links and the borrowed CSS/JS versions match the main site, claim counts match /forskning/, no console errors, no horizontal overflow at four widths, the video can play, no axe WCAG 2.2 AA violations, link preview tags and image in place, the film fits in a low window, the film page says so when its mp4 cannot load, and only then, shows its two links when the film ends, opens at a myth from a #link, and lets the viewer play and share one myth from the list beside it. Screenshots to out/.
 // Usage: npm run preview (in another terminal), then npm run check:pages. Against live: node scripts/check-pages.mjs https://orgutveckling.se
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -109,9 +109,11 @@ for (const lost of [false, true]) {
   }
   const note = await page.locator(".film-note").textContent({ timeout: 5000 }).catch(() => "");
   const link = await page.locator('.film-note a[href$=".mp4"]').count();
-  const bad = !note.includes("gick inte att ladda") || !link;
+  // Buttons that play a film that is not there would mislead. On a page without the list there is nothing to hide, and the list's own check below says so.
+  const list = await page.locator(".film-myths").isVisible();
+  const bad = !note.includes("gick inte att ladda") || !link || list;
   if (bad) failed++;
-  console.log(`${bad ? "FAIL" : "ok  "} /video/myter/ mp4 ${lost ? "lost midway" : "blocked"}: ${note.trim() || "no note"}${link ? "" : ", no download link"}`);
+  console.log(`${bad ? "FAIL" : "ok  "} /video/myter/ mp4 ${lost ? "lost midway" : "blocked"}: ${note.trim() || "no note"}${link ? "" : ", no download link"}${list ? ", the myths are still listed" : ""}`);
   await page.close();
 }
 // Coming back with the film in the cache: Chromium then runs video.js while it is still choosing the source, which looks like a failure. A film that works must not be called broken.
@@ -167,6 +169,74 @@ for (const [width, height] of [[320, 900], [852, 393], [1440, 900]]) {
   if (wrong.length) failed++;
   console.log(`${wrong.length ? "FAIL" : "ok  "} /video/myter/ @${width}x${height} #links and end links${wrong.length ? ": " + wrong.join(" | ") : ""}`);
   await page.close();
+}
+// The list of myths: right of the film in a wide window, under it in a narrow one. A click plays that myth, the one on screen is marked, and the button copies a link to it.
+for (const [width, height] of [[320, 900], [393, 852], [1280, 800], [1280, 633]]) {
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  // Without the list every step below would wait for its own timeout.
+  page.setDefaultTimeout(5000);
+  const wrong = [];
+  const state = () => page.evaluate(() => { const v = document.querySelector("video"); return { t: v.currentTime, paused: v.paused, hash: location.hash, marked: [...document.querySelectorAll(".film-myths [aria-current]")].map((a) => a.textContent).join(), share: document.querySelector(".film-share").textContent }; });
+  const expect = async (what, from, to, hash, marked, playing) => {
+    await page.waitForTimeout(500);
+    const s = await state();
+    if (s.t < from || s.t > to || s.paused === playing || s.hash !== hash || s.marked !== marked || s.share !== `Dela ${marked || "filmen"}`) wrong.push(`${what}: ${JSON.stringify(s)}`);
+  };
+  const seek = (t) => page.evaluate((to) => { const v = document.querySelector("video"); v.pause(); v.currentTime = to; }, t);
+  try {
+    await page.goto(base + "/video/myter/", { waitUntil: "load" });
+    await page.waitForFunction(() => document.querySelector("video").readyState >= 1);
+    await page.evaluate(() => { document.querySelector("video").muted = true; });
+    const styles = page.locator('.film-myths a[href="#larstilar"]');
+    await styles.click();
+    await expect("click", 19, 22, "#larstilar", "Lärstilar", true);
+    const seen = await page.evaluate(() => { const r = document.querySelector("video").getBoundingClientRect(); return r.top >= document.querySelector(".site-header").offsetHeight - 1 && r.bottom <= innerHeight + 1; });
+    if (!seen) wrong.push("the film is not whole in view after a click");
+    await seek(27);
+    await styles.click();
+    await expect("same click again", 19, 22, "#larstilar", "Lärstilar", true);
+    await seek(50);
+    await expect("moved to 50", 50, 50, "#larstilar", "Power pose", false);
+    // The link follows the myth on screen, not the older address.
+    const link = base + "/video/myter/#power-pose";
+    const said = () => page.locator(".film-shared").textContent();
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.locator(".film-share").click();
+    await page.waitForFunction(() => document.querySelector(".film-shared").textContent);
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    if (copied !== link || await said() !== "Länken är kopierad") wrong.push(`copied ${copied}, says ${await said()}`);
+    await page.locator(".film").screenshot({ path: `out/film-myths-${width}x${height}.png` });
+    await page.waitForFunction(() => !document.querySelector(".film-shared").textContent);
+    await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("no")); });
+    await page.locator(".film-share").click();
+    await page.waitForFunction(() => document.querySelector(".film-shared").textContent);
+    if (await said() !== link) wrong.push(`copying refused, says ${await said()}`);
+    const box = await page.evaluate(() => {
+      const v = document.querySelector("video").getBoundingClientRect(), list = document.querySelector(".film-myths").getBoundingClientRect();
+      return { low: [...document.querySelectorAll(".film-myths .chip")].filter((c) => c.getBoundingClientRect().height < 44).length, over: document.documentElement.scrollWidth - innerWidth, right: list.left >= v.right && Math.abs(list.top - v.top) < 2, under: list.top >= v.bottom };
+    });
+    if (box.low || box.over > 0 || !(width >= 1260 ? box.right : box.under)) wrong.push(`layout ${JSON.stringify(box)}`);
+    for (const t of [2, 75]) { await seek(t); await expect(`moved to ${t}`, t, t, "#larstilar", "", false); }
+    // A click before the film's length is known must still end up at the myth.
+    const slow = await context.newPage();
+    let release;
+    const held = new Promise((done) => { release = done; });
+    await slow.route(/\.mp4/, async (r) => { await held; await r.continue(); });
+    await slow.goto(base + "/video/myter/", { waitUntil: "domcontentloaded" });
+    await slow.evaluate(() => { document.querySelector("video").muted = true; });
+    await slow.locator('.film-myths a[href="#mbti"]').click({ timeout: 5000 });
+    await slow.locator('.film-myths a[href="#sju-procent"]').click({ timeout: 5000 });
+    const early = await slow.evaluate(() => document.querySelector("video").readyState);
+    release();
+    const landed = await slow.waitForFunction(() => { const v = document.querySelector("video"); return v.currentTime > 31.8 && v.currentTime < 40 && !v.paused; }, null, { timeout: 10000 }).then(() => true, () => false);
+    if (early || !landed) wrong.push(`click before the film has loaded: readyState ${early}, ${landed ? "landed" : "never got there"}`);
+  } catch (e) {
+    wrong.push(String(e).split("\n")[0]);
+  }
+  if (wrong.length) failed++;
+  console.log(`${wrong.length ? "FAIL" : "ok  "} /video/myter/ @${width}x${height} list of myths${wrong.length ? ": " + wrong.join(" | ") : ""}`);
+  await context.close();
 }
 await browser.close();
 process.exit(failed ? 1 : 0);

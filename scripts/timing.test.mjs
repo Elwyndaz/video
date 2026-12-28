@@ -20,6 +20,9 @@ test("links: the page's data-starts is where each myth starts, half a frame in s
   const want = beats.map((b, k) => `${b.id}=${((cueOf(k) + 0.5) / FPS).toFixed(2)}`).join(" ");
   assert.equal(/data-starts="([^"]*)"/.exec(page)?.[1], want);
   for (const { id } of beats) assert.match(id, /^[a-z]+(-[a-z]+)*$/, "survives being typed into an address");
+  // The list beside the film: the same myths in the same order, and none marked once the last one is over.
+  assert.deepEqual([...page.matchAll(/<a class="chip" href="#([^"]*)"/g)].map((m) => m[1]), beats.map((b) => b.id));
+  assert.equal(/data-end="([^"]*)"/.exec(page)?.[1], ((cueOf(beats.length) + 0.5) / FPS).toFixed(2));
 });
 
 test("clips: whole bars dropped, the myth and its verdict inside, no other verdict, about half a minute", () => {

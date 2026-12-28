@@ -5,6 +5,8 @@ for (const v of document.querySelectorAll("video")) {
   const note = v.closest(".film")?.querySelector(".film-note");
   if (!src || !download || !note) continue;
   const fail = () => {
+    const myths = v.closest(".film").querySelector(".film-myths");
+    if (myths) myths.hidden = true;
     note.setAttribute("role", "status");
     note.replaceChildren("Filmen gick inte att ladda. Ladda om sidan, eller: ", download.cloneNode(true));
   };
@@ -25,15 +27,68 @@ for (const end of document.querySelectorAll(".film-end")) {
 // /video/myter/#mbti opens the film at that myth, paused. The times come from src/myter/timing.ts; npm test compares them.
 for (const v of document.querySelectorAll("video[data-starts]")) {
   const starts = new Map(v.dataset.starts.split(" ").map((s) => s.split("=")));
+  let asked;
   const jump = () => {
     const at = starts.get(location.hash.slice(1).toLowerCase());
     if (!at) return;
-    v.currentTime = Number(at);
-    // WebKit drops a seek made while the film is still loading and lands on 0: ask once more, but only then, or a viewer who has moved on is pulled back.
-    v.addEventListener("seeked", () => { if (v.currentTime < 1) v.currentTime = Number(at); }, { once: true });
+    v.currentTime = asked = Number(at);
+    // WebKit drops a seek made while the film is still loading and lands on 0, or while an earlier jump is under way and lands on that myth: ask once more, but only then, or a viewer who has moved on is pulled back.
+    v.addEventListener("seeked", () => {
+      const other = [...starts.values()].some((s) => Number(s) !== asked && Math.abs(v.currentTime - s) < 0.1);
+      if (v.currentTime < 1 || other) v.currentTime = asked;
+    }, { once: true });
   };
   // Before the metadata is in there is nothing to seek in.
   if (v.readyState >= HTMLMediaElement.HAVE_METADATA) jump();
   else v.addEventListener("loadedmetadata", jump, { once: true });
   addEventListener("hashchange", jump);
+
+  // The myths by name: a click plays that part, the one on screen is marked, and the button shares a link to it.
+  const myths = v.closest(".film")?.querySelector(".film-myths");
+  if (!myths) continue;
+  const chips = [...myths.querySelectorAll("a")];
+  const share = myths.querySelector(".film-share");
+  const status = myths.querySelector(".film-shared");
+  let current;
+  const mark = () => {
+    // A browser may land a hair before the time it was asked for.
+    const now = v.currentTime < Number(v.dataset.end) ? chips.findLast((a) => Number(starts.get(a.hash.slice(1))) <= v.currentTime + 0.05) : undefined;
+    if (now === current) return;
+    current?.removeAttribute("aria-current");
+    now?.setAttribute("aria-current", "true");
+    current = now;
+    share.textContent = `Dela ${now ? now.textContent : "filmen"}`;
+  };
+  for (const type of ["timeupdate", "seeked", "loadedmetadata"]) v.addEventListener(type, mark);
+  for (const a of chips) a.addEventListener("click", (e) => {
+    // Ctrl, Cmd and Shift open the link in a new tab or window, as on any link.
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    history.replaceState(null, "", a.hash);
+    // Without metadata the listener above is still waiting, and reads the address when it comes.
+    if (v.readyState >= HTMLMediaElement.HAVE_METADATA) jump();
+    v.play().catch(() => {});
+    v.parentElement.scrollIntoView({ block: "nearest" });
+  });
+  let clear;
+  share.addEventListener("click", async () => {
+    const url = location.origin + location.pathname + (current?.hash ?? "");
+    clearTimeout(clear);
+    status.textContent = "";
+    // The system's share sheet on phones and tablets; on a computer a copied link is quicker.
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try {
+        return await navigator.share({ title: document.title, url });
+      } catch (e) {
+        if (e.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = "Länken är kopierad";
+      clear = setTimeout(() => { status.textContent = ""; }, 3000);
+    } catch {
+      status.textContent = url;
+    }
+  });
 }
