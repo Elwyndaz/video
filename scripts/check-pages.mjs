@@ -186,6 +186,8 @@ for (const [width, height] of [[320, 900], [393, 852], [1280, 800], [1280, 633]]
   const state = () => page.evaluate(() => { const v = document.querySelector("video"); return { t: v.currentTime, paused: v.paused, hash: location.hash, marked: [...document.querySelectorAll(".film-myths [aria-current]")].map((a) => a.textContent).join(), share: document.querySelector(".film-share").textContent }; });
   const expect = async (what, from, to, hash, marked, playing) => {
     await page.waitForTimeout(500);
+    // Live, the picture may take a second to come.
+    if (playing) await page.waitForFunction((t) => document.querySelector("video").currentTime >= t, from).catch(() => {});
     const s = await state();
     if (s.t < from || s.t > to || s.paused === playing || s.hash !== hash || s.marked !== marked || s.share !== `Dela ${marked || "filmen"}`) wrong.push(`${what}: ${JSON.stringify(s)}`);
   };
