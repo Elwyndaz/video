@@ -54,7 +54,6 @@
 .film-guess-answers button.guessed{border:2px dashed #f2e7c7;padding:7px 13px}
 .film-guess-answers button.right{border:1px solid #f2e7c7;padding:8px 14px;background:#f2e7c7;color:#111522}
 .film-guess-said{margin:18px 0 0;font-size:1.0625rem;line-height:1.5}
-.film-guess-said:empty{margin:0}
 .film-guess-on{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .film-guess :is(.film-guess-next,.film-guess-more){padding:8px 22px;background:#f2b94b;border-color:#f2b94b;color:#111522;text-decoration:none}
 .film-guess .film-guess-more:not([hidden])+.film-guess-next{background:transparent;border-color:#f2e7c7;color:#f2e7c7}

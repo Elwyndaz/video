@@ -22,6 +22,7 @@
 
 ## Built
 
+- 2026-12-29 "Stämmer det?" with reduced motion on in a low window (852x393): after a guess the button "Nästa" ended 18 px below the edge of the window, now it is in view. `check:pages` failed on it before (see HANDOFF).
 - 2026-12-29 "Stämmer det?": when the film ends, or on the new button "Gissa själv", the viewer guesses on three ideas that are not in the film, sees at once what the research says with a link to the sources, and can go on to the eight guesses on `/forskning/#prov`. Replaces the band with two links over the end card; the links are in the panel. `check:pages` 28 of 28, its new checks failed on live before; `check:claims` covers the three ideas (see HANDOFF).
 - 2026-12-29 the pages load `/style.css?v=2026-12-29d` and `/site.js?v=2026-12-29b` like the main site; live `check:pages` failed on the drift before.
 - 2026-12-29 the list of myths on a slow network: the myth you click is marked at once (the old one stayed marked for 2,5 s when the film answered that late), and a link with a stray `)` or `.` after it still opens at its myth. `check:pages` failed 7 of 24 on both before, 24 of 24 after (see HANDOFF).

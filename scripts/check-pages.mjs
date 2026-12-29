@@ -263,6 +263,8 @@ for (const [width, height] of [[320, 900], [393, 852], [852, 393], [1280, 800]])
   const paused = () => page.evaluate(() => document.querySelector("video").paused);
   // In view, readable and big enough, and no axe violation, in each state of the panel.
   const look = async (state) => {
+    // With reduced motion the main site gives every change a transition of 0,01 ms: what moves does so a frame later.
+    await page.waitForTimeout(100);
     const faults = await page.evaluate(() => {
       const p = document.querySelector(".film-guess"), found = [];
       if (document.documentElement.scrollWidth > innerWidth) found.push("page overflows");
