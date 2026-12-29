@@ -17,11 +17,105 @@ for (const v of document.querySelectorAll("video")) {
   v.addEventListener("error", fail);
 }
 
-// The film ends on a card where the address is only a picture: put real links there until the viewer plays or seeks again.
-for (const end of document.querySelectorAll(".film-end")) {
-  const v = end.parentElement.querySelector("video");
-  v.addEventListener("ended", () => { end.hidden = false; });
-  for (const type of ["play", "seeking"]) v.addEventListener(type, () => { end.hidden = true; });
+// "Stämmer det?": ideas that are not in the film, one guess each, over the picture. Opens when the film ends or when the viewer asks. The ideas, levels and texts live in the page; npm run check:claims compares them with /forskning/.
+for (const panel of document.querySelectorAll(".film-guess")) {
+  const film = panel.closest(".film");
+  const v = film.querySelector("video");
+  const chip = film.querySelector(".film-guess-open");
+  const part = (name) => panel.querySelector(`.film-guess-${name}`);
+  const said = part("said"), next = part("next"), source = part("source"), sum = part("sum"), more = part("more");
+  const ideas = [...panel.querySelectorAll("[data-claim]")];
+  const answers = [...panel.querySelectorAll("[data-answer]")];
+  let guesses = [];
+  let at = 0;
+  const draw = () => {
+    const idea = ideas[at], guess = guesses[at], level = idea?.dataset.level;
+    for (const h of ideas) h.hidden = h !== idea;
+    part("answers").hidden = !idea;
+    for (const b of answers) {
+      const guessed = b.dataset.answer === guess, right = Boolean(guess) && b.dataset.answer === level;
+      b.disabled = Boolean(guess);
+      b.classList.toggle("guessed", guessed);
+      b.classList.toggle("right", right);
+      b.lastElementChild.textContent = guessed && right ? "✓ Rätt gissat" : right ? "✓ Forskningens svar" : guessed ? "Din gissning" : "";
+    }
+    const label = answers.find((b) => b.dataset.answer === level)?.firstElementChild.textContent;
+    said.textContent = guess ? `${guess === level ? "Rätt gissat." : `Forskningen säger något annat: ${label}.`} ${idea.dataset.text}` : "";
+    source.hidden = !guess;
+    if (idea) source.hash = idea.dataset.claim;
+    sum.hidden = more.hidden = Boolean(idea);
+    sum.textContent = idea ? "" : `Du gissade rätt på ${guesses.filter((g, i) => g === ideas[i].dataset.level).length} av ${ideas.length}.`;
+    next.hidden = Boolean(idea) && !guess;
+    next.textContent = !idea ? "Börja om" : at === ideas.length - 1 ? "Se resultatet" : "Nästa";
+  };
+  // Focus where the viewer is going, with everything from `top` to `bottom` in view if there is room, else from `top` and on.
+  const look = (el, top, bottom) => {
+    el.focus({ preventScroll: true });
+    const head = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const from = top.getBoundingClientRect().top, to = bottom.getBoundingClientRect().bottom;
+    if (from < head || to - from > innerHeight - head) top.scrollIntoView({ block: "start" });
+    else bottom.scrollIntoView({ block: "nearest" });
+  };
+  // The covered player must not take keyboard focus. In full screen it covers the panel instead.
+  const cover = () => { v.inert = !panel.hidden && document.fullscreenElement !== v; };
+  const open = () => {
+    if (panel.hidden && at === ideas.length) restart();
+    panel.hidden = false;
+    cover();
+  };
+  const close = () => {
+    panel.hidden = true;
+    cover();
+  };
+  const restart = () => {
+    guesses = [];
+    at = 0;
+    draw();
+  };
+  draw();
+  document.addEventListener("fullscreenchange", cover);
+  v.addEventListener("ended", open);
+  v.addEventListener("play", close);
+  addEventListener("hashchange", close);
+  // A #link seeks by itself once the film has loaded, which may be after the viewer began to guess.
+  v.addEventListener("seeking", () => { if (v.played.length) close(); });
+  // The second click of a double click, or Enter held down, would act on whatever was just drawn or moved there, on the whole page: skip the answer, play a myth, take the focus. WebKit does not count quick taps in detail, so time and place decide there.
+  let last = { t: -Infinity, x: 0, y: 0, ours: false };
+  const again = (e) => last.ours && (e.detail > 1 || (e.detail === 1 && e.timeStamp - last.t < 400 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 30));
+  document.addEventListener("mousedown", (e) => { if (again(e)) e.preventDefault(); }, true);
+  document.addEventListener("click", (e) => {
+    const extra = again(e), button = e.target.closest("button");
+    last = { t: e.timeStamp, x: e.clientX, y: e.clientY, ours: extra || button === chip || panel.contains(button) };
+    if (!extra) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+  for (const el of [panel, chip]) el.addEventListener("keydown", (e) => { if (e.repeat && e.key === "Enter") e.preventDefault(); });
+  chip.addEventListener("click", () => {
+    v.pause();
+    open();
+    look(ideas[at] ?? sum, panel, panel);
+  });
+  for (const b of answers) b.addEventListener("click", () => {
+    guesses[at] = b.dataset.answer;
+    draw();
+    look(next, said, next);
+  });
+  next.addEventListener("click", () => {
+    if (at === ideas.length) restart();
+    else at++;
+    draw();
+    look(ideas[at] ?? sum, panel, panel);
+  });
+  part("back").addEventListener("click", () => {
+    close();
+    // Out of reach a moment longer: the second click of a double click would land on the player's own controls and move the film.
+    v.inert = true;
+    setTimeout(cover, 500);
+    // With a failed film the list is gone, and the note under the player has a link.
+    const to = film.querySelector(".film-note a") ?? chip;
+    look(to, v, to);
+  });
 }
 
 // /video/myter/#mbti opens the film at that myth, paused. The times come from src/myter/timing.ts; npm test compares them.

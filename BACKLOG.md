@@ -14,12 +14,16 @@
 - [ ] `[P3]` UX audit 2026-11-24, both warns sit in the chrome copied from the main site, so they are fixed there first and copied here (Patrik's call, design lives in `elwyndaz.github.io`): Fitts, logo link 24 px (both menu buttons are 44 px since `style.css?v=2026-12-23c`, measured live 2026-12-23), footer links 19 to 22 px (spaced, pass WCAG 2.5.8); Von Restorff, three primary-styled actions per page (`.mobile-nav-cta`, `.btn-primary` "Begär förslag" in the closing band, `.cta-email`), on `/video/` and `/video/myter/`.
 
 - [ ] `[P3]` `needs-triage` A Swedish WebVTT text track (or a transcript) for viewers who use a screen reader: the film's text exists only in the picture. Few would notice it, and a visible transcript got a no 2026-10-09.
-- [ ] `[P3]` `needs-triage` A link from each myth to its own entry on `/forskning/`. The ids exist, but it goes against the 2026-10-09 decision that the page shows only the film.
+- [ ] `[P3]` `needs-triage` A link from each myth to its own entry on `/forskning/`. The ids exist, but it goes against the 2026-10-09 decision that the page shows only the film. Compared again 2026-12-29: Veritasium links references per video.
 - [ ] `[P3]` `needs-triage` A large play button over the poster. Easy to notice, but it repeats the player's own.
-- [ ] `[P3]` `needs-triage` A quiz before or during the film. Weak: the page title already gives the answer, and it is close to the discussion questions Patrik said no to.
+- [ ] `[P3]` `needs-triage` A quiz before or during the film about its own five myths. Weak: the page title already gives the answer. Guesses on ideas outside the film are built (2026-12-29).
+- [ ] `[P3]` `needs-triage` A third link at the end of the film straight to `/forskning/#prov`. Small, but it sends the viewer to a page of 3,9 MB before they have tried anything; the result of "Stämmer det?" links there now.
+- [ ] `[P3]` `needs-triage` A row of more films under the film, as BBC Ideas has. Needs a second film first.
 
 ## Built
 
+- 2026-12-29 "Stämmer det?": when the film ends, or on the new button "Gissa själv", the viewer guesses on three ideas that are not in the film, sees at once what the research says with a link to the sources, and can go on to the eight guesses on `/forskning/#prov`. Replaces the band with two links over the end card; the links are in the panel. `check:pages` 28 of 28, its new checks failed on live before; `check:claims` covers the three ideas (see HANDOFF).
+- 2026-12-29 the pages load `/style.css?v=2026-12-29d` and `/site.js?v=2026-12-29b` like the main site; live `check:pages` failed on the drift before.
 - 2026-12-29 the list of myths on a slow network: the myth you click is marked at once (the old one stayed marked for 2,5 s when the film answered that late), and a link with a stray `)` or `.` after it still opens at its myth. `check:pages` failed 7 of 24 on both before, 24 of 24 after (see HANDOFF).
 - 2026-12-29 the five myths by name beside the film (under it on a phone): a click plays that myth, the one on screen is marked, "Dela MBTI" shares or copies a link to it. The `#links` existed since 2026-12-23 but nothing on the page showed them. `check:pages` 24 of 24, the four new checks failed on live before; tried in Chromium, Firefox and WebKit (see HANDOFF).
 - 2026-12-23 round 5 review: today's ten commits on main are sound, nothing changed; two faults in the unlanded round 2 work fixed on `kvot5-land/2026-12-23` (see HANDOFF).

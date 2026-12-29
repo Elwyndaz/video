@@ -26,8 +26,8 @@
 <meta name="twitter:image" content="https://orgutveckling.se/video/myter/og.png">
 <meta name="twitter:image:alt" content="Pixelfigurer på ett kontor. En skylt säger: Nadja använder MBTI!">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/style.css?v=2026-12-23e">
-<link rel="stylesheet" href="/video/video.css?v=6">
+<link rel="stylesheet" href="/style.css?v=2026-12-29d">
+<link rel="stylesheet" href="/video/video.css?v=7">
 <link rel="preload" as="image" href="/video/myter/poster.webp" type="image/webp" fetchpriority="high">
 </head>
 <body>
@@ -76,10 +76,30 @@
         <source src="/video/myter/myter.mp4" type="video/mp4">
         <a href="/video/myter/myter.mp4">Ladda ner filmen (mp4, 11 MB)</a>
       </video>
-      <div class="film-end" hidden>
-        <a href="/forskning/">Forskningen</a>
-        <a href="/utbildningar.html">Utbildningar</a>
-      </div>
+      <section class="film-guess" aria-label="Stämmer det?" hidden>
+        <div class="film-guess-turn">
+          <h2 data-claim="generationer" data-level="3" data-text="Två metaanalyser finner få och små skillnader mellan generationerna." tabindex="-1"><span>Stämmer det? 1 av 3</span> Millennials vill ha något helt annat av jobbet än generation X.</h2>
+          <h2 data-claim="distribuerad-traning" data-level="1" data-text="Flera kortare tillfällen slår ett långt. Effekten är starkast för avgränsade moment." tabindex="-1" hidden><span>Stämmer det? 2 av 3</span> Samma utbildningstid ger mer bestående kunnande om den delas upp på flera tillfällen.</h2>
+          <h2 data-claim="forandring-70-procent" data-level="4" data-text="Siffran saknar hållbart underlag. Den är inte motbevisad, bara inte fastställd." tabindex="-1" hidden><span>Stämmer det? 3 av 3</span> 70 procent av alla förändringsinitiativ misslyckas.</h2>
+          <h2 class="film-guess-sum" tabindex="-1" hidden></h2>
+          <div class="film-guess-answers" role="group" aria-label="Gissa">
+            <button type="button" data-answer="1"><span>Stämmer</span> <span></span></button>
+            <button type="button" data-answer="3"><span>Stämmer inte</span> <span></span></button>
+            <button type="button" data-answer="4"><span>Det vet man inte</span> <span></span></button>
+          </div>
+          <p class="film-guess-said" role="status"></p>
+          <div class="film-guess-on">
+            <a class="film-guess-more" href="/forskning/#prov" hidden>Åtta till att gissa på</a>
+            <button type="button" class="film-guess-next" hidden>Nästa</button>
+            <a class="film-guess-source" href="/forskning/" hidden>Källorna</a>
+          </div>
+        </div>
+        <div class="film-guess-foot">
+          <a href="/forskning/">Forskningen</a>
+          <a href="/utbildningar.html">Utbildningar</a>
+          <button type="button" class="film-guess-back">Tillbaka till filmen</button>
+        </div>
+      </section>
       </div>
       <nav class="film-myths" aria-label="Myterna i filmen">
         <a class="chip" href="#mbti">MBTI</a>
@@ -87,6 +107,7 @@
         <a class="chip" href="#sju-procent">Sju procent</a>
         <a class="chip" href="#power-pose">Power pose</a>
         <a class="chip" href="#brainstorm">Brainstorm</a>
+        <button type="button" class="chip film-guess-open">Gissa själv</button>
         <button type="button" class="chip film-share">Dela filmen</button>
         <span class="film-shared" role="status"></span>
       </nav>
@@ -171,7 +192,7 @@
   </div>
 </footer>
 
-<script src="/site.js?v=2026-12-23b"></script>
-<script src="/video/video.js?v=7"></script>
+<script src="/site.js?v=2026-12-29b"></script>
+<script src="/video/video.js?v=8"></script>
 </body>
 </html>

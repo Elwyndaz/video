@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { problems } from "./check-claims.mjs";
+import { guessProblems, guessesOf, problems } from "./check-claims.mjs";
 import { beats } from "../src/myter/script.ts";
 import { ATTACK, BEAT, FPS, OUTRO, TOTAL, VERDICT, VERDICT_FOR, clipOf, cueOf, startOf, stills, texts, typing } from "../src/myter/timing.ts";
 
@@ -51,8 +51,23 @@ test("claims: a missing claim, a changed level and a too large count are reporte
   const mbti = { id: "mbti", level: 3 }, styles = { id: "larstilar", level: 4 };
   assert.deepEqual(problems(html, [mbti, styles], "2 påståenden."), []);
   assert.deepEqual(problems(html, [{ ...mbti, level: 2 }, { id: "gone", level: 3 }], "4 påståenden."), [
-    "mbti: level 3 on the page, 2 in the film",
+    "mbti: level 3 on the page, 2 here",
     "gone: not on the page",
     "the end card says 4 påståenden, the page has 3",
   ]);
+});
+
+test("guesses: every idea on the page has a level with an answer button, none is in the film, and the link to more must hold", () => {
+  const page = readFileSync(new URL("../docs/myter/index.html", import.meta.url), "utf8");
+  const guesses = guessesOf(page);
+  assert.equal(guesses.length, page.match(/data-claim=/g).length, "every data-claim has its data-level right after it");
+  assert.ok(guesses.length > 0);
+  for (const { id, level } of guesses) {
+    assert.ok(page.includes(`data-answer="${level}"`), `${id}: no button for level ${level}`);
+    assert.ok(!beats.some((b) => b.claim.id === id), `${id} is in the film`);
+  }
+  const there = (ids) => ids.map((id) => `<h3 data-prov="${id}">`).join("");
+  const eight = ["a", "b", "c", "d", "e", "f", "g", "h"];
+  assert.deepEqual(guessProblems(there(eight), page), []);
+  assert.deepEqual(guessProblems(there([...eight, "generationer"]), page), ["generationer: also a guess on /forskning/", "the page says Åtta till att gissa på, /forskning/ has 9"]);
 });

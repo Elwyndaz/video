@@ -19,10 +19,10 @@ Short films for Centrum för Organisationsutveckling, made in code, and the page
 | `docs/index.html` | Register of all films |
 | `docs/404.html` | Copy of the main site's `404.html`: Pages serves it for any missing path under `/video/` (without it, GitHub's English page). Copy it again when the main site's one changes; `check:pages` fails on chrome drift |
 | `docs/video.css` | Only what the film pages add to the main site's design system |
-| `docs/video.js` | When a film's mp4 cannot load, or the connection is lost while it plays, replaces the note under the player with "Filmen gick inte att ladda" and the video element's own download link; when the film ends, shows the links Forskningen and Utbildningar over the end card; opens the film at a myth from the address (below); runs the list of myths beside the film (click plays that myth, the one on screen is marked, the button shares a link to it). CSP: no inline scripts |
+| `docs/video.js` | When a film's mp4 cannot load, or the connection is lost while it plays, replaces the note under the player with "Filmen gick inte att ladda" and the video element's own download link; opens "Stämmer det?" over the picture when the film ends or on "Gissa själv" (three ideas to guess on, a result, the links Forskningen and Utbildningar); opens the film at a myth from the address (below); runs the list of myths beside the film (click plays that myth, the one on screen is marked, the button shares a link to it). CSP: no inline scripts |
 | `scripts/preview.mjs`, `scripts/check-pages.mjs` | Local preview with the production CSP, and the page check |
 | `scripts/check-stills.mjs`, `test/stills/` | Reference frames of the approved film and the pixel comparison |
-| `scripts/check-claims.mjs` | Compares each `claim` in `script.ts` with live `/forskning/` |
+| `scripts/check-claims.mjs` | Compares each `claim` in `script.ts` and each `data-claim`/`data-level` in `docs/myter/index.html` with live `/forskning/`, and the "Åtta till" link with the number of guesses there |
 | `scripts/render-clips.mjs` | One clip per myth, to `out/clips/` |
 | `scripts/*.test.mjs` | `npm test`: invariants for `art.ts` and `timing.ts`, the preview server (paths, CSP, byte ranges), the committed mp4 (index first, same length as the film), and the synthesised wav files (format, length, the holes where the stamps land) |
 
@@ -77,6 +77,7 @@ graph LR
 - **Film pages are `noindex, follow`.** They are landing pages for shared links, not search content, and are not in the main site's sitemap.
 - **URLs are folders** (`/video/myter/`), never renamed after sharing: GitHub Pages cannot redirect.
 - **A link can start at one myth:** `/video/myter/#mbti`, `#larstilar`, `#sju-procent`, `#power-pose`, `#brainstorm`. The film opens there, paused. The list beside the film (under it below 1260 px) links to the same five and plays at once. It holds names only: the page shows no verdicts, sources or transcript (Patrik 2026-10-09). `data-starts` and `data-end` on the video come from `timing.ts`, `npm test` compares them. Never rename one after sharing.
+- **"Stämmer det?" uses ideas that are not in the film** and are not among the guesses on `/forskning/#prov`. The page shows no verdict on the film's own five (Patrik 2026-10-09), and the panel stays hidden until the film ends or the viewer asks. Ids, levels and texts live only in `docs/myter/index.html`; levels 1, 3 and 4 have an answer button, so never use a level 2 claim.
 - **Films are readable without sound.** All dialogue is on-screen text; music and cues are decoration.
 - **Every claim in a film is a claim in the research summary** (`C:\dev\forskning`), worded no stronger than it is there.
 - Swedish text: no em-dash, decimal comma, space as thousands separator.

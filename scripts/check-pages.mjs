@@ -1,4 +1,4 @@
-// Verdict for a /video/ page: header, menus, footer links and the borrowed CSS/JS versions match the main site, claim counts match /forskning/, no console errors, no horizontal overflow at four widths, the video can play, no axe WCAG 2.2 AA violations, link preview tags and image in place, the film fits in a low window, the film page says so when its mp4 cannot load, and only then, shows its two links when the film ends, opens at a myth from a #link, and lets the viewer play and share one myth from the list beside it. Screenshots to out/.
+// Verdict for a /video/ page: header, menus, footer links and the borrowed CSS/JS versions match the main site, claim counts match /forskning/, no console errors, no horizontal overflow at four widths, the video can play, no axe WCAG 2.2 AA violations, link preview tags and image in place, the film fits in a low window, the film page says so when its mp4 cannot load, and only then, opens the round of guesses with its two links when the film ends or the viewer asks, opens at a myth from a #link, and lets the viewer play and share one myth from the list beside it. Screenshots to out/.
 // Usage: npm run preview (in another terminal), then npm run check:pages. Against live: node scripts/check-pages.mjs https://orgutveckling.se
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -135,7 +135,7 @@ for (const lost of [false, true]) {
   console.log(`${said.length ? "FAIL" : "ok  "} /video/myter/ cached film: ${said.length ? "called broken on " + said.join(", ") : "not called broken"}`);
   await page.close();
 }
-// When the film ends, the two links lie over the picture, clear of the player's controls, and go away on replay. A #link to a myth opens the film there, paused.
+// When the film ends, the guesses open over the picture with the two links in reach, and go away on replay. A #link to a myth opens the film there, paused.
 for (const [width, height] of [[320, 900], [852, 393], [1440, 900]]) {
   const page = await browser.newPage({ viewport: { width, height } });
   await page.goto(base + "/video/myter/#power-pose", { waitUntil: "load" });
@@ -154,21 +154,23 @@ for (const [width, height] of [[320, 900], [852, 393], [1440, 900]]) {
   await page.evaluate(() => { addEventListener("hashchange", () => { document.querySelector("video").currentTime = 70; }, { once: true }); location.hash = "larstilar"; });
   await page.waitForTimeout(1000);
   if (!(await at()).startsWith("70")) wrong.push(`moved to 70 during a jump, landed at ${await at()}`);
-  const links = page.locator(".film-end a");
+  const links = page.locator(".film-guess-foot a");
   if (await links.first().isVisible()) wrong.push("links visible before the end");
   await page.evaluate(() => { const v = document.querySelector("video"); v.muted = true; v.currentTime = 81; return v.play(); });
   await links.first().waitFor({ timeout: 10000 }).catch(() => wrong.push("no links after the end"));
   const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")).join(" "));
   if (hrefs !== "/forskning/ /utbildningar.html") wrong.push(`links go to ${hrefs}`);
-  // Chromium's own controls take the lowest 72 px or so.
   const clear = await page.evaluate(() => {
-    document.querySelector("video").scrollIntoView({ block: "end", behavior: "instant" });
-    const v = document.querySelector("video").getBoundingClientRect();
-    return [...document.querySelectorAll(".film-end a")].every((a) => { const r = a.getBoundingClientRect(); return r.left >= v.left && r.right <= v.right && r.height >= 44 && v.bottom - r.bottom >= 72 && a.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
+    document.querySelector(".film-guess-foot")?.scrollIntoView({ block: "center", behavior: "instant" });
+    return [...document.querySelectorAll(".film-guess-foot a")].every((a) => { const r = a.getBoundingClientRect(); return r.height >= 44 && a.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
   });
-  if (!clear) wrong.push("links covered, outside the picture or over the controls");
+  if (!clear) wrong.push("links covered or low");
+  const first = await page.evaluate(() => [document.querySelector(".film-guess h2:not([hidden])")?.dataset.claim === document.querySelector("[data-claim]")?.dataset.claim, document.querySelector("video").inert, document.activeElement === document.body].join());
+  if (first !== "true,true,true") wrong.push(`at the end: first idea, player inert, focus not moved: ${first}`);
   await page.locator(".film").screenshot({ path: `out/film-end-${width}.png` });
   await page.evaluate(() => document.querySelector("video").play());
+  await page.waitForTimeout(200);
+  if (await page.evaluate(() => document.querySelector("video").inert)) wrong.push("the player is still inert on replay");
   if (await links.first().isVisible()) wrong.push("links still there on replay");
   if (wrong.length) failed++;
   console.log(`${wrong.length ? "FAIL" : "ok  "} /video/myter/ @${width}x${height} #links and end links${wrong.length ? ": " + wrong.join(" | ") : ""}`);
@@ -249,6 +251,91 @@ for (const [width, height] of [[320, 900], [393, 852], [1280, 800], [1280, 633]]
   if (wrong.length) failed++;
   console.log(`${wrong.length ? "FAIL" : "ok  "} /video/myter/ @${width}x${height} list of myths${wrong.length ? ": " + wrong.join(" | ") : ""}`);
   await context.close();
+}
+// "Stämmer det?": the button pauses the film and opens three ideas over it; a guess is answered in words, the round ends on the right number, and the film comes back on request, on play and on a myth.
+for (const [width, height] of [[320, 900], [393, 852], [852, 393], [1280, 800]]) {
+  const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
+  page.setDefaultTimeout(5000);
+  const wrong = [];
+  const is = (what, got, want) => { if (got !== want) wrong.push(`${what}: ${got}, expected ${want}`); };
+  const panel = page.locator(".film-guess"), chip = page.locator(".film-guess-open"), next = page.locator(".film-guess-next"), said = page.locator(".film-guess-said"), idea = page.locator(".film-guess h2:visible");
+  const focused = (selector) => page.evaluate((s) => document.activeElement.matches(s), selector);
+  const paused = () => page.evaluate(() => document.querySelector("video").paused);
+  // In view, readable and big enough, and no axe violation, in each state of the panel.
+  const look = async (state) => {
+    const faults = await page.evaluate(() => {
+      const p = document.querySelector(".film-guess"), found = [];
+      if (document.documentElement.scrollWidth > innerWidth) found.push("page overflows");
+      for (const e of p.querySelectorAll("*")) if (e.checkVisibility() && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline") found.push(`clipped: ${e.className || e.textContent}`);
+      for (const e of p.querySelectorAll("a, button")) if (e.checkVisibility() && e.getBoundingClientRect().height < 44) found.push(`low: ${e.textContent}`);
+      const on = document.activeElement.getBoundingClientRect();
+      if (on.top < document.querySelector(".site-header").offsetHeight - 1 || on.bottom > innerHeight + 1) found.push(`focus out of view: ${document.activeElement.className}`);
+      return found;
+    });
+    await page.evaluate(axeSource);
+    const axe = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"], preload: false })).violations.map((v) => `axe ${v.id} (${v.nodes.length})`));
+    for (const f of [...faults, ...axe]) wrong.push(`${state}: ${f}`);
+    await page.screenshot({ path: `out/film-guess-${width}-${state}.png` });
+  };
+  try {
+    await page.goto(base + "/video/myter/#sju-procent", { waitUntil: "load" });
+    await page.waitForFunction(() => document.querySelector("video").currentTime > 31);
+    if (await panel.isVisible()) wrong.push("open on load");
+    await page.evaluate(() => { const v = document.querySelector("video"); v.muted = true; return v.play(); });
+    const ideas = await page.locator("[data-claim]").evaluateAll((all) => all.map((h) => h.dataset));
+    const label = (level) => page.locator(`[data-answer="${level}"] span`).first().textContent();
+    is("ideas", ideas.length, 3);
+    // On a narrow page the panel pushes a myth in under the pointer: the second click must not play it.
+    await chip.dblclick();
+    is("film paused by the button", await paused(), true);
+    is("focus on the idea", await focused(`[data-claim="${ideas[0].claim}"]`), true);
+    is("player inert", await page.evaluate(() => document.querySelector("video").inert), true);
+    is("address", await page.evaluate(() => location.hash), "#sju-procent");
+    is("share", await page.locator(".film-share").textContent(), "Dela Sju procent");
+    await look("question");
+    // Wrong on the first, right on the others.
+    for (const [i, { claim, level, text }] of ideas.entries()) {
+      is("idea shown", await idea.getAttribute("data-claim"), claim);
+      const guess = i ? level : ["1", "3", "4"].find((l) => l !== level);
+      const button = page.locator(`[data-answer="${guess}"]`);
+      // A double click must not skip the answer.
+      if (i === 1) await button.dblclick();
+      else await button.click();
+      is(`answer ${claim}`, await said.textContent(), `${i ? "Rätt gissat." : `Forskningen säger något annat: ${await label(level)}.`} ${text}`);
+      is("marked", (await page.locator(".film-guess-answers .right").textContent()).trim(), `${await label(level)} ✓ ${i ? "Rätt gissat" : "Forskningens svar"}`);
+      is("sources", await page.locator(".film-guess-source").evaluate((a) => a.pathname + a.hash), `/forskning/#${claim}`);
+      is("focus on next", await focused(".film-guess-next"), true);
+      is("next says", await next.textContent(), i === 2 ? "Se resultatet" : "Nästa");
+      if (!i) {
+        await look("answer");
+        // Closed and opened again in the middle of a round: the same idea, still answered.
+        await page.locator(".film-guess-back").click();
+        is("closed", await panel.isVisible(), false);
+        is("still paused", await paused(), true);
+        is("focus back on the button", await focused(".film-guess-open"), true);
+        await page.waitForTimeout(600);
+        await chip.click();
+        is("same idea again", `${await idea.getAttribute("data-claim")} ${await next.isVisible()}`, `${claim} true`);
+      }
+      await page.waitForTimeout(600);
+      await next.click();
+      await page.waitForTimeout(600);
+    }
+    is("result", await idea.textContent(), "Du gissade rätt på 2 av 3.");
+    is("focus on the result", await focused(".film-guess-sum"), true);
+    is("link to more", await page.locator(".film-guess-more").getAttribute("href"), "/forskning/#prov");
+    await look("result");
+    await next.click();
+    is("starts over", `${await idea.getAttribute("data-claim")} ${await said.textContent()}`, `${ideas[0].claim} `);
+    await page.locator('.film-myths a[href="#mbti"]').click();
+    await panel.waitFor({ state: "hidden" }).catch(() => wrong.push("a myth leaves the guesses open"));
+    await page.waitForFunction(() => { const v = document.querySelector("video"); return !v.paused && !v.inert && v.currentTime > 6 && v.currentTime < 10; }).catch(() => wrong.push("a myth does not play"));
+  } catch (e) {
+    wrong.push(String(e).split("\n")[0]);
+  }
+  if (wrong.length) failed++;
+  console.log(`${wrong.length ? "FAIL" : "ok  "} /video/myter/ @${width}x${height} guesses${wrong.length ? ": " + wrong.join(" | ") : ""}`);
+  await page.close();
 }
 await browser.close();
 process.exit(failed ? 1 : 0);

@@ -10,6 +10,8 @@
 @media(scripting:none){.film-myths{display:none}}
 .film-myths .chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
 .film-myths .chip[aria-current="true"]{background:var(--black);color:var(--papper)}
+.film-myths .film-guess-open{background:#f2b94b}
+.film-myths .film-guess-open:hover{background:#f2e7c7}
 /* Plats för "Dela sju procent", så att raderna inte flyttar sig när myten byts. */
 .film-share{min-width:164px}
 .film-shared{flex:1 1 90px;align-self:center;font:400 12px/1.7 var(--mono);color:var(--dampad);overflow-wrap:anywhere;user-select:all}
@@ -18,17 +20,53 @@
   .film>div{position:relative}
   .film-myths{position:absolute;left:100%;top:0;width:200px;margin:0 0 0 24px;flex-direction:column}
   .film-myths .chip{white-space:normal}
-  .film-share{margin-top:16px}
+  .film-guess-open{margin-top:16px}
   .film-shared{flex:none;align-self:auto}
 }
 @media(forced-colors:active){
   .film-myths .chip[aria-current="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
 }
-/* Knapparna ligger över slutkortets adressruta (53 till 73 % ned), med plats kvar för spelarens egna kontroller under. */
-.film-frame{position:relative}
-.film-end{position:absolute;left:1px;right:1px;top:53%;height:20%;display:flex;align-items:center;justify-content:center;gap:clamp(10px,3%,20px);background:#111522}
-.film-end[hidden]{display:none}
-.film-end a{display:flex;align-items:center;min-height:44px;padding:0 clamp(12px,4%,28px);font:500 clamp(14px,2.2vw,17px)/1 var(--sans);color:#111522;background:#f2b94b;border:1px solid #f2b94b;text-decoration:none;transition:background var(--t),color var(--t)}
-.film-end a+a{color:#f2e7c7;background:transparent;border-color:#f2e7c7}
-.film-end a:hover{color:#111522;background:#f2e7c7;border-color:#f2e7c7}
-.film-end a:focus-visible{outline-color:#f2e7c7}
+/* "Stämmer det?" ligger i samma ruta som filmen, i slutkortets färger. Rutan växer med panelen när texten är stor eller filmen liten. */
+.film-frame{display:grid}
+.film-frame>*{grid-area:1/1;min-width:0}
+.film-frame video{align-self:start}
+/* Positionerad: annars målar webbläsaren filmens bild ovanpå panelen, fast klicken når den. */
+.film-guess{position:relative;container-type:inline-size;display:flex;flex-direction:column;border:1px solid var(--black);background:#111522;color:#f2e7c7}
+.film-guess[hidden],.film-guess [hidden]{display:none}
+/* Frågan står stilla när svaret kommer till under den. */
+.film-guess-turn{margin:0 0 auto;padding:clamp(20px,6cqi,48px) clamp(16px,6cqi,48px)}
+.film-guess h2{margin:0;font:400 clamp(1.375rem,5.4cqi,2.375rem)/1.24 var(--serif);text-wrap:pretty}
+.film-guess h2:focus{outline:none}
+.film-guess h2 span{display:block;margin-bottom:.7em;font:400 .9375rem/1.4 var(--sans)}
+.film-guess :is(a,button){min-height:44px;padding:8px 14px;border:1px solid #f2e7c7;border-radius:0;background:transparent;color:#f2e7c7;font:500 1rem/1.25 var(--sans);text-align:left;cursor:pointer}
+.film-guess a{display:inline-flex;align-items:center}
+.film-guess :is(a,button):focus-visible{outline-color:#f2e7c7}
+.film-guess-answers{display:grid;gap:8px;margin-top:clamp(18px,4cqi,32px)}
+.film-guess-answers button{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;min-height:48px}
+.film-guess-answers button span+span{font-weight:400;font-size:.875rem}
+.film-guess-answers button span:empty{display:none}
+@container(min-width:34em){
+  .film-guess-turn{margin-top:10cqi}
+  .film-guess-answers{grid-template-columns:1fr 1fr 1.25fr}
+  .film-guess-answers button span+span{flex-basis:100%}
+}
+.film-guess-answers button:disabled{pointer-events:none;border-color:#5d6070}
+.film-guess-answers button.guessed{border:2px dashed #f2e7c7;padding:7px 13px}
+.film-guess-answers button.right{border:1px solid #f2e7c7;padding:8px 14px;background:#f2e7c7;color:#111522}
+.film-guess-said{margin:18px 0 0;font-size:1.0625rem;line-height:1.5}
+.film-guess-said:empty{margin:0}
+.film-guess-on{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.film-guess :is(.film-guess-next,.film-guess-more){padding:8px 22px;background:#f2b94b;border-color:#f2b94b;color:#111522;text-decoration:none}
+.film-guess .film-guess-more:not([hidden])+.film-guess-next{background:transparent;border-color:#f2e7c7;color:#f2e7c7}
+.film-guess-foot{display:flex;flex-wrap:wrap;gap:0 clamp(16px,4cqi,28px);padding:6px clamp(16px,6cqi,48px);border-top:1px solid #5d6070}
+.film-guess :is(.film-guess-source,.film-guess-foot *){padding:9px 0;border:0;text-decoration:underline;text-underline-offset:4px}
+.film-guess .film-guess-source{margin-left:8px}
+/* Bara mus: på pekskärm blir knappen under fingret annars kvar som förvald i nästa fråga. */
+@media(hover:hover){
+  .film-guess-answers button:enabled:hover{background:#2a3044}
+  .film-guess :is(.film-guess-next,.film-guess-more):hover{background:#f2e7c7;border-color:#f2e7c7;color:#111522}
+  .film-guess :is(.film-guess-source,.film-guess-foot *):hover{color:#f2b94b}
+}
+@media(forced-colors:active){
+  .film-guess-answers button.right{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+}
